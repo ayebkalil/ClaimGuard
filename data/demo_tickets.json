@@ -1,0 +1,50 @@
+[
+  {
+    "ticket_id": "TCK-1",
+    "order_id": "BBY-100001",
+    "customer_name": "Alex Martin",
+    "customer_email": "demo1@example.org",
+    "product_purchased": "GoPro Hero",
+    "date_of_purchase": "2026-11-05",
+    "ticket_type": "Refund request",
+    "ticket_subject": "Return request",
+    "ticket_priority": "Low",
+    "complaint_text": "I received the camera ten days ago. Can I return it unopened?"
+  },
+  {
+    "ticket_id": "TCK-2",
+    "order_id": "BBY-100002",
+    "customer_name": "Sam Taylor",
+    "customer_email": "demo2@example.org",
+    "product_purchased": "LG Smart TV",
+    "date_of_purchase": "2026-11-05",
+    "ticket_type": "Technical issue",
+    "ticket_subject": "Damaged screen",
+    "ticket_priority": "High",
+    "complaint_text": "My TV arrived with a cracked screen. What proof do you need?"
+  },
+  {
+    "ticket_id": "TCK-3",
+    "order_id": "BBY-100003",
+    "customer_name": "Maya Chen",
+    "customer_email": "demo3@example.org",
+    "product_purchased": "Dell XPS",
+    "date_of_purchase": "2026-11-05",
+    "ticket_type": "Product inquiry",
+    "ticket_subject": "Missing delivery",
+    "ticket_priority": "Critical",
+    "complaint_text": "Tracking shows delivery but I never received my laptop."
+  },
+  {
+    "ticket_id": "TCK-4",
+    "order_id": "BBY-100004",
+    "customer_name": "Noor Ahmed",
+    "customer_email": "demo4@example.org",
+    "product_purchased": "Headphones",
+    "date_of_purchase": "2026-11-05",
+    "ticket_type": "Billing inquiry",
+    "ticket_subject": "Missing receipt",
+    "ticket_priority": "Medium",
+    "complaint_text": "I lost my receipt. How can I verify this purchase?"
+  }
+]

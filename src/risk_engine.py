@@ -18,6 +18,12 @@ def calculate_claim_risk(
     Computes a risk score from 0 (very low risk / legitimate) to 100 (high risk / suspected abuse),
     along with specific anomaly red flags and financial exposure metrics.
     """
+    # Also accept the field names used by the supplied ERP export.
+    order_data = dict(order_data)
+    for key, field in {"price": "item_price", "status": "order_status",
+                       "carrier_delivery_proof": "carrier_proof", "membership_status": "membership_tier",
+                       "warranty_plan": "warranty_type"}.items():
+        order_data.setdefault(key, order_data.get(field))
     risk_score = 10
     red_flags: List[str] = []
     positive_indicators: List[str] = []
@@ -36,7 +42,7 @@ def calculate_claim_risk(
             red_flags.append(f"CRITICAL DISCREPANCY: Customer claims non-receipt, but carrier obtained signature ({order_data.get('carrier_delivery_proof')}).")
         elif "photo" in carrier_proof or "delivered" in carrier_status:
             risk_score += 25
-            red_flags.append("ANOMALY: Customer claims package was not delivered, but carrier confirmed delivery with photographic proof.")
+            red_flags.append("ANOMALY: Customer claims package was not delivered, but carrier record indicates delivery.")
         else:
             positive_indicators.append("Legitimate transit loss claim: Carrier tracking lacks definitive delivery confirmation.")
 
@@ -91,7 +97,7 @@ def calculate_claim_risk(
     else:
         risk_level = "LOW RISK"
         badge_color = "#16A34A"  # Green
-        recommended_action = "EXPEDITED_AUTOMATED_APPROVAL"
+        recommended_action = "STANDARD_AGENT_REVIEW"
 
     return {
         "risk_score": risk_score,

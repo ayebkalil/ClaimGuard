@@ -7,27 +7,23 @@ Modeled after the professor's 08-langchain_tools.py.
 
 import json
 from datetime import datetime
-from pathlib import Path
-from typing import Dict, Any, Optional
 
 from langchain_core.tools import tool
 
 from src.config import ORDERS_DB_PATH
-from src.retriever import get_retriever
 
 # Reference system date (representing "today")
 SYSTEM_DATE = datetime(2026, 11, 20)
 
-# Load orders database into memory
-_orders_db: Dict[str, Any] = {}
-
-def _load_orders():
-    global _orders_db
-    if not _orders_db and ORDERS_DB_PATH.exists():
-        with open(ORDERS_DB_PATH, "r", encoding="utf-8") as f:
-            _orders_db = json.load(f)
-
-_load_orders()
+def find_order(order_id):
+    """Look up a complete order or ticket ID, never a substring."""
+    if not ORDERS_DB_PATH.exists():
+        return {}
+    orders = json.loads(ORDERS_DB_PATH.read_text(encoding="utf-8"))
+    key = order_id.strip().upper()
+    if key in orders:
+        return orders[key]
+    return next((o for o in orders.values() if key and o.get("ticket_id") == key), {})
 
 
 @tool
@@ -37,17 +33,7 @@ def lookup_order(order_id: str) -> str:
     Returns customer details, purchase date, carrier delivery confirmation date, tracking number,
     carrier proof of delivery notes, and purchased items.
     """
-    _load_orders()
-    clean_id = order_id.strip().upper()
-    
-    # Direct match or partial match
-    order = _orders_db.get(clean_id)
-    if not order:
-        for k, v in _orders_db.items():
-            if clean_id in k or clean_id == str(v.get("ticket_id")):
-                order = v
-                break
-
+    order = find_order(order_id)
     if not order:
         return f"Order '{order_id}' not found in internal ERP system. Please verify order number."
 
@@ -70,29 +56,14 @@ def check_warranty_coverage(order_id: str) -> str:
     """
     Check warranty terms, Geek Squad Protection status, and active coverage for an order.
     """
-    _load_orders()
-    clean_id = order_id.strip().upper()
-    order = _orders_db.get(clean_id)
-    if not order:
-        for k, v in _orders_db.items():
-            if clean_id in k or clean_id == str(v.get("ticket_id")):
-                order = v
-                break
-
+    order = find_order(order_id)
     if not order:
         return f"Cannot verify warranty: Order '{order_id}' not found."
 
-    w_type = order.get("warranty_type", "Standard 1-Year Manufacturer Warranty")
-    has_gsp = "Geek Squad Protection" in w_type or "NovaCare" in w_type
-
-    info = (
-        f"Warranty Status for Order {order.get('order_id')} ({order.get('product_purchased')}):\n"
-        f"- Active Plan: {w_type}\n"
-        f"- Accidental Physical Damage Covered: {'YES (Under Geek Squad / NovaCare Protection with handling deductible)' if has_gsp else 'NO (Standard Manufacturer Warranty strictly excludes drops, cracked screens, and liquid damage)'}\n"
-        f"- Battery Health Guarantee: Free battery replacement if capacity drops below 80% within covered term.\n"
-        f"- Remedy Hierarchy: 1st Factory Certified Repair -> 2nd Rapid Replacement if repair exceeds 14 days -> 3rd Full Reimbursement/Store Credit."
+    return (
+        f"Warranty plan on file: {order.get('warranty_type', 'Unknown')}. "
+        "Confirm the coverage dates and exclusions before offering a repair."
     )
-    return info
 
 
 @tool
@@ -101,6 +72,7 @@ def search_company_policy(query: str) -> str:
     Search official store return, refund, warranty, shipping, and customer service policies.
     Returns the most relevant policy passages with exact citations and page numbers.
     """
+    from src.retriever import get_retriever
     retriever = get_retriever()
     results = retriever.search_with_citations(query, top_n=3)
     if not results["citations"]:

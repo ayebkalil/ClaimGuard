@@ -4,7 +4,8 @@ Generates a formal, enterprise-grade 2-page Audit & Claim Dossier PDF
 for dispute archives, customer records, and management compliance.
 """
 
-import os
+import re
+from xml.sax.saxutils import escape
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, Any
@@ -45,7 +46,15 @@ def generate_claim_dossier_pdf(
     Builds a professional executive PDF dossier summarizing the claim investigation,
     fact-check audit, multi-agent debate, risk scoring, and final resolution.
     """
-    clean_id = ticket_id.replace(" ", "_") if ticket_id else "DISPUTE"
+    clean_id = re.sub(r"[^a-zA-Z0-9_-]", "_", ticket_id or "DISPUTE")
+    order_id = re.sub(r"[^a-zA-Z0-9_-]", "_", order_id)
+    ticket_id = escape(ticket_id or "DISPUTE")
+    customer_name = escape(customer_name)
+    product_name = escape(product_name)
+    advocate_argument = escape(advocate_argument)
+    auditor_argument = escape(auditor_argument)
+    score = risk_data.get("risk_score")
+    score_text = f"{score}/100" if score is not None else "Pending"
     pdf_filename = f"AUDIT_DOSSIER_{clean_id}_{order_id}.pdf"
     output_path = DOSSIERS_DIR / pdf_filename
 
@@ -128,10 +137,10 @@ def generate_claim_dossier_pdf(
     elements = []
 
     # 1. Header Banner
-    elements.append(Paragraph("🛡️ CLAIMGUARD AI — ENTERPRISE DISPUTE AUDIT DOSSIER", header_title))
+    elements.append(Paragraph("CLAIMGUARD AI — ENTERPRISE DISPUTE AUDIT DOSSIER", header_title))
     elements.append(
         Paragraph(
-            f"Official Resolution Record • Case Ref: {ticket_id} • Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Review copy • Case Ref: {ticket_id} • Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             header_sub,
         )
     )
@@ -149,7 +158,7 @@ def generate_claim_dossier_pdf(
         ],
         [
             Paragraph("Risk Score:", meta_bold),
-            Paragraph(f"{risk_data.get('risk_score', 0)}/100 ({risk_data.get('risk_level', 'LOW')})", risk_badge),
+            Paragraph(f"{score_text} ({risk_data.get('risk_level', 'LOW')})", risk_badge),
             Paragraph("Action Rec:", meta_bold),
             Paragraph(risk_data.get("recommended_action", "STANDARD_REVIEW"), meta_norm)
         ],
@@ -170,8 +179,8 @@ def generate_claim_dossier_pdf(
     # 3. Claims vs Verified Facts Cross-Examination Table
     elements.append(Paragraph("1. Cross-Examination: Customer Claim vs. Logistics Reality", section_h))
 
-    safe_claim = claim_text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:400]
-    safe_facts = verified_facts.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:400]
+    safe_claim = escape(claim_text[:400])
+    safe_facts = escape(verified_facts[:650])
 
     compare_data = [
         [
@@ -201,11 +210,11 @@ def generate_claim_dossier_pdf(
 
     # 4. Multi-Agent Deliberation Summary
     if advocate_argument or auditor_argument:
-        elements.append(Paragraph("2. Multi-Agent Deliberation & Policy Audit", section_h))
+        elements.append(Paragraph("2. Proposed checks", section_h))
         debate_data = [
             [
-                Paragraph("<b>🛡️ Customer Advocate Agent:</b>", meta_bold),
-                Paragraph("<b>⚖️ Store Compliance Auditor:</b>", meta_bold),
+                Paragraph("<b>Customer perspective:</b>", meta_bold),
+                Paragraph("<b>Policy check:</b>", meta_bold),
             ],
             [
                 Paragraph(advocate_argument or "Argued customer loyalty and goodwill leniency.", body_txt),
@@ -233,20 +242,20 @@ def generate_claim_dossier_pdf(
             safe_c = str(cit).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             elements.append(Paragraph(f"• {safe_c}", body_txt))
     else:
-        elements.append(Paragraph("• Standard Electronics Warranty & 15-Day Return Policy applied.", body_txt))
+        elements.append(Paragraph("• No source retrieved. Check manually.", body_txt))
 
     elements.append(Spacer(1, 8))
 
     # 6. Final Verdict & Approved Resolution Email
-    elements.append(Paragraph("4. Arbiter Verdict & Dispatched Customer Resolution", section_h))
+    elements.append(Paragraph("4. Proposed resolution and draft", section_h))
     safe_verdict = verdict.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     safe_email = draft_response.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:600]
 
-    elements.append(Paragraph(f"<b>Final Ruling:</b> {safe_verdict}", body_txt))
+    elements.append(Paragraph(f"<b>Proposed action:</b> {safe_verdict}", body_txt))
     elements.append(Spacer(1, 4))
 
     email_box = Table(
-        [[Paragraph(f"<b>Dispatched Customer Response:</b><br/>{safe_email}", email_txt)]],
+        [[Paragraph(f"<b>Draft customer response:</b><br/>{safe_email}", email_txt)]],
         colWidths=[540],
     )
     email_box.setStyle(
@@ -266,8 +275,8 @@ def generate_claim_dossier_pdf(
     elements.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#94A3B8"), spaceBefore=6, spaceAfter=6))
     sign_data = [
         [
-            Paragraph("<b>Automated AI Verification:</b> Validated by ClaimGuard Core", header_sub),
-            Paragraph("<b>Human-in-the-Loop Sign-off:</b> Approved by Customer Service Agent", header_sub),
+            Paragraph("<b>Automated AI Verification:</b> Order and policy lookup", header_sub),
+            Paragraph("<b>Human-in-the-Loop Sign-off:</b> Pending employee review", header_sub),
         ]
     ]
     sign_table = Table(sign_data, colWidths=[270, 270])

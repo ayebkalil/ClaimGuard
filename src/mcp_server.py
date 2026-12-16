@@ -8,8 +8,7 @@ Fulfills the course requirement:
 """
 
 import sys
-import json
-from typing import Dict, Any
+import contextlib
 
 try:
     from mcp.server.mcpserver import MCPServer as FastMCP
@@ -46,7 +45,9 @@ def search_retail_policies(query: str) -> str:
     """
     Search official return, refund, warranty, and shipping policies with exact citations and page numbers.
     """
-    return search_company_policy.invoke({"query": query})
+    # Reserve stdout for JSON-RPC messages.
+    with contextlib.redirect_stdout(sys.stderr):
+        return search_company_policy.invoke({"query": query})
 
 
 @mcp_server.tool()
@@ -67,45 +68,14 @@ def assess_return_eligibility(
     })
 
 
-# -------------------------------------------------------------
-# MCP Demonstration Client
-# -------------------------------------------------------------
 def run_mcp_client_demo():
-    """
-    Demonstrates calling the MCP tools as a verification client.
-    """
-    print("\n" + "=" * 65)
-    print(" ClaimGuard AI - Official MCP Server & Client Demonstration")
-    print("=" * 65)
-
-    print("\n[Client Test 1] Calling verify_customer_order('BBY-100001')...")
-    result1 = verify_customer_order("BBY-100001")
-    print(result1)
-
-    print("\n" + "-" * 65)
-    print("[Client Test 2] Calling check_device_warranty('BBY-100001')...")
-    result2 = check_device_warranty("BBY-100001")
-    print(result2)
-
-    print("\n" + "-" * 65)
-    print("[Client Test 3] Calling search_retail_policies('return window for open-box laptops')...")
-    result3 = search_retail_policies("return window for open-box laptops")
-    print(result3[:350] + "...\n[Passages truncated for display]")
-
-    print("\n" + "-" * 65)
-    print("[Client Test 4] Calling assess_return_eligibility('2026-11-10', 'Dell XPS', is_opened=True)...")
-    result4 = assess_return_eligibility("2026-11-10", "Dell XPS", is_opened=True, is_total_member=False)
-    print(result4)
-
-    print("\n" + "=" * 65)
-    print(" MCP Demonstration Complete: 4 tools verified successfully!")
-    print("=" * 65 + "\n")
+    from demo_mcp_client import main
+    import asyncio
+    asyncio.run(main())
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--serve":
-        # Run stdio MCP server for external MCP clients
+    if "--serve" in sys.argv:
         mcp_server.run()
     else:
-        # Default: Run demonstration client
         run_mcp_client_demo()

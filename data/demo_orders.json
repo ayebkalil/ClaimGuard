@@ -1,0 +1,50 @@
+{
+  "BBY-100001": {
+    "ticket_id": "TCK-1",
+    "order_id": "BBY-100001",
+    "customer_name": "Alex Martin",
+    "customer_email": "demo1@example.org",
+    "product_purchased": "GoPro Hero",
+    "purchase_date": "2026-11-05",
+    "delivery_date": "2026-11-10",
+    "order_status": "Delivered",
+    "carrier": "Demo Carrier",
+    "tracking_number": "DEMO-1",
+    "carrier_proof": "Photo on file",
+    "membership_tier": "Standard",
+    "warranty_type": "Geek Squad Protection with ADH",
+    "item_price": 399.99
+  },
+  "BBY-100002": {
+    "ticket_id": "TCK-2",
+    "order_id": "BBY-100002",
+    "customer_name": "Sam Taylor",
+    "customer_email": "demo2@example.org",
+    "product_purchased": "LG Smart TV",
+    "purchase_date": "2026-11-05",
+    "delivery_date": "2026-11-10",
+    "order_status": "Delivered",
+    "carrier": "Demo Carrier",
+    "tracking_number": "DEMO-2",
+    "carrier_proof": "Photo on file",
+    "membership_tier": "Standard",
+    "warranty_type": "Standard manufacturer warranty",
+    "item_price": 849.99
+  },
+  "BBY-100003": {
+    "ticket_id": "TCK-3",
+    "order_id": "BBY-100003",
+    "customer_name": "Maya Chen",
+    "customer_email": "demo3@example.org",
+    "product_purchased": "Dell XPS",
+    "purchase_date": "2026-11-05",
+    "delivery_date": "2026-11-10",
+    "order_status": "Delivered",
+    "carrier": "Demo Carrier",
+    "tracking_number": "DEMO-3",
+    "carrier_proof": "Signature obtained",
+    "membership_tier": "Standard",
+    "warranty_type": "Standard manufacturer warranty",
+    "item_price": 1599.0
+  }
+}
