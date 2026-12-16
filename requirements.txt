@@ -33,5 +33,5 @@ openai>=2.0
 numpy>=1.26
 
 # Web Interface & Analytics
-streamlit>=1.35.0
+streamlit>=1.64.0
 plotly>=5.0.0

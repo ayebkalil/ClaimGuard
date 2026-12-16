@@ -26,10 +26,11 @@ The app uses the configured Qdrant server when reachable. Embedded Qdrant locks 
 
 ## Demonstration
 
-1. Open **Claim workspace** and select a ticket. Choose **Analyze claim** to inspect the order and retrieved policies. On the demo dataset, TCK-4 has no corresponding order.
+1. In **Claim workspace**, search by ticket ID, customer or product. The arrows move between tickets. Review the order details and choose **Analyze claim**. Try TCK-4 on the demo dataset to see a missing order. Use **Custom claim** to enter a message and order ID manually.
 2. Try **Policy search** with “What is the standard return window for consumer electronics at Best Buy?” Select **Generate an answer with Groq** to use the TP 05 prompt. Check the source files and pages.
 3. Edit the draft in **Customer response**, approve it for review, and reopen the case from the sidebar. The downloaded dossier records the initial analysis. The text download includes your edits.
-4. Open **RAG evaluation** to compare retrieval methods, inspect generated answers and review the Ragas sample. Open the notebook in Jupyter from the project root. It includes the same tests and a demonstration of the separate MCP server.
+4. Use **Complaint explorer** to filter tickets and send one to the workspace. **Dispute analytics** calculates ticket counts and priority shares from the same data. The carrier chart and expanded operational metrics use sample figures.
+5. Open **RAG evaluation** to compare retrieval methods, inspect generated answers and review the Ragas sample. Open the notebook in Jupyter from the project root. It includes the same tests and a demonstration of the separate MCP server.
 
 ## Reproduce the evaluations
 

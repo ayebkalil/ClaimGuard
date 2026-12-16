@@ -1,6 +1,7 @@
 """ClaimGuard Streamlit workspace, adapted from the course invoice apps."""
 import base64
 import json
+from html import escape
 import re
 import sqlite3
 import sys
@@ -32,10 +33,12 @@ from src.vision_inspector import analyze_hardware_evidence, SAMPLE_EVIDENCE_CATA
 # --------------------------------------------------
 st.set_page_config(
     page_title="ClaimGuard AI — Customer Claims Hub",
-    page_icon="🛡️",
+    page_icon=":material/verified_user:",
     layout="wide",
     initial_sidebar_state="auto",
 )
+
+st.html(CURRENT_DIR / "style.css")
 
 # Data Loading Helpers
 # --------------------------------------------------
@@ -187,86 +190,168 @@ def show_sources(sources):
             st.text(c["text"])
 
 
+def open_case(case_id):
+    st.session_state.view = "Claim workspace"
+    select_chat(case_id)
+
+
+def icon(name):
+    return f'<span class="symbol" aria-hidden="true">{name}</span>'
+
+
+def complaint_body(text):
+    return "".join(f"<p>{escape(part)}</p>" for part in text.split("\n\n"))
+
+
+def show_ticket(item):
+    """Use the same ticket preview in the workspace and explorer."""
+    from src.tools import find_order
+
+    order = find_order(item["order_id"])
+    name = item["customer_name"]
+    initials = "".join(word[0] for word in name.split()[:2]).upper()
+    priority = item["ticket_priority"]
+    price = order.get("item_price")
+    fields = [
+        ("tag", "Order ID", item["order_id"]),
+        ("package_2", "Product", item["product_purchased"]),
+        ("calendar_today", "Purchased", item["date_of_purchase"]),
+    ]
+    if price is not None:
+        fields.append(("payments", "Item price", f"${price:,.2f}"))
+    if order:
+        fields.extend([
+            ("local_shipping", "Carrier", order.get("carrier")),
+            ("event_available", "Delivery date", order.get("delivery_date")),
+        ])
+    rows = "".join(
+        f"<div><dt>{icon(symbol)}{label}</dt><dd>{escape(str(value or 'Unknown'))}</dd></div>"
+        for symbol, label, value in fields
+    )
+    status = order.get("order_status", "Order not found")
+    status_class = "delivered" if status == "Delivered" else ""
+    st.html(f"""
+        <div class="ticket-grid">
+          <article>
+            <div class="customer">
+              <span class="avatar">{escape(initials)}</span>
+              <div><strong>{escape(name)}</strong><br>{escape(item.get("customer_email", ""))}</div>
+              <span class="priority {escape(priority.lower())}">{escape(priority)}</span>
+            </div>
+            <h2>{escape(item["ticket_subject"])}</h2>
+            <div class="category">{icon("confirmation_number")}{escape(item["ticket_id"])}
+              <span>·</span>{escape(item["ticket_type"])}</div>
+            <div class="message">{complaint_body(item["complaint_text"])}</div>
+          </article>
+          <section>
+            <div class="order-header"><h2>Order details</h2>
+              <span class="delivery {status_class}">{escape(status)}</span>
+            </div>
+            <dl>{rows}</dl>
+          </section>
+        </div>
+    """)
+
+
+def choose_ticket(tickets):
+    ids = list(tickets)
+    with st.container(horizontal=True, vertical_alignment="center", key="ticket_picker", wrap=False):
+        ticket_id = st.selectbox("Support ticket", ids, key="ticket_id", label_visibility="collapsed",
+            format_func=lambda k: f"{k}  ·  {tickets[k]['customer_name']}  ·  {tickets[k]['product_purchased']}")
+        i = ids.index(ticket_id)
+        st.html(f'<span class="position">{i + 1:,} of {len(ids):,}</span>', width="content")
+        for step, label, arrow in [(-1, "Previous ticket", "left"), (1, "Next ticket", "right")]:
+            st.button(label, key=arrow, icon=f":material/chevron_{arrow}:",
+                      disabled=not 0 <= i + step < len(ids),
+                      on_click=st.session_state.update, kwargs={"ticket_id": ids[(i + step) % len(ids)]})
+    return ticket_id
+
+
 # Session controls follow the invoice TP. Each analysis owns its draft and its PDF snapshot.
 if "chats" not in st.session_state:
     st.session_state.chats = {}
     st.session_state.current_chat = None
     st.session_state.messages = []
 
-views = ["Claim workspace", "Complaint explorer", "Policy library", "RAG evaluation", "Dispute analytics"]
+views = {
+    "Claim workspace": "space_dashboard",
+    "Complaint explorer": "manage_search",
+    "Policy library": "library_books",
+    "RAG evaluation": "query_stats",
+    "Dispute analytics": "bar_chart",
+}
 with st.sidebar:
-    st.title("ClaimGuard AI")
-    active_view = st.radio("Workspace navigation", views, key="view", label_visibility="collapsed")
-    st.divider()
-    if active_view == "Claim workspace":
-        st.button("New claim", on_click=start_intake, use_container_width=True)
-        st.subheader("Recent cases")
+    st.html(f'<div class="brand">{icon("verified_user")}ClaimGuard<span>AI</span></div>')
+    st.button("New claim", icon=":material/add:", on_click=start_intake, key="new_claim", width="stretch")
+    active_view = st.radio("Workspace navigation", list(views), key="view", width="stretch", label_visibility="collapsed",
+                           format_func=lambda v: f":material/{views[v]}: {v}")
+    with st.container(key="history"):
+        st.html(f'<div class="history-title">{icon("history")}Recent cases</div>')
         if not st.session_state.chats:
-            st.caption("Analyzed claims appear here for this session.")
+            st.caption("Cases you analyze in this session will appear here.")
         for case_id, case in reversed(st.session_state.chats.items()):
-            st.button(case["title"], key=f"open_{case_id}", on_click=select_chat, args=(case_id,),
+            st.button(case["title"], key=f"open_{case_id}", on_click=open_case, args=(case_id,),
                       type="primary" if case_id == st.session_state.current_chat else "secondary",
-                      use_container_width=True)
-        st.divider()
-    with st.expander("Knowledge base"):
-        backend, count = backend_status()
-        st.caption(f"{backend} · {len(list(POLICIES_DIR.glob('*.pdf'))):,} policy PDFs")
+                      width="stretch")
+    backend, count = backend_status()
+    with st.container(key="index_status"):
+        st.html(f'<div class="index-line">{icon("database")}{escape(backend)}</div>')
         if count is not None:
-            st.metric("Indexed chunks", f"{count:,}")
-        st.caption(f"Policy agent · {GROQ_MODEL_NAME}")
-        if st.button("Index policy documents", help="Index new and changed policies. Refresh benchmark references after an index change."):
-            from src.ingestion import ingest_policies
-            from src.retriever import active_store
-            progress = st.progress(0)
-            try:
-                with st.spinner("Indexing policies…"):
-                    n = ingest_policies(vector_store=active_store(), progress_callback=lambda i, total, name: progress.progress(i / total, text=name))
-                backend_status.clear()
-                st.success(f"Indexed {n:,} chunks.")
-            except Exception as exc:
-                st.error(f"Indexing failed: {exc}")
+            st.caption(f"{count:,} indexed chunks · {len(list(POLICIES_DIR.glob('*.pdf'))):,} PDFs")
+        with st.expander("Knowledge base"):
+            st.caption(f"Policy agent · {GROQ_MODEL_NAME}")
+            if st.button("Index policy documents", help="Index new and changed policies. Refresh benchmark references after an index change."):
+                from src.ingestion import ingest_policies
+                from src.retriever import active_store
+                progress = st.progress(0)
+                try:
+                    with st.spinner("Indexing policies…"):
+                        n = ingest_policies(vector_store=active_store(), progress_callback=lambda i, total, name: progress.progress(i / total, text=name))
+                    backend_status.clear()
+                    st.success(f"Indexed {n:,} chunks.")
+                except Exception as exc:
+                    st.error(f"Indexing failed: {exc}")
 
 
 if active_view == "Claim workspace":
     case_id = st.session_state.current_chat
     if case_id is None:
-        st.title("Claim workspace")
-        st.caption("Review a complaint against the order record and company policies.")
+        with st.container(horizontal=True, vertical_alignment="center", key="intro"):
+            with st.container(gap=None):
+                st.title("Claim workspace")
+                st.caption("Review a complaint against order records and company policies.")
+            mode = st.radio("Claim source", ["Existing ticket", "Custom claim"], horizontal=True,
+                            key="intake_mode", label_visibility="collapsed", width="content",
+                            format_func=lambda m: f":material/{'confirmation_number' if m == 'Existing ticket' else 'edit_note'}: {m}")
         if TICKETS_PATH.name == "demo_tickets.json":
             st.info("Using the fictional demo tickets.")
-        st.divider()
-        mode = st.radio("Claim source", ["Existing ticket", "Custom claim"], horizontal=True, key="intake_mode")
         ticket_id = None
         complaint = order_id = customer = ""
-        left, right = st.columns([1.65, 1], gap="large")
         if mode == "Existing ticket":
             tickets = {row["ticket_id"]: row for row in load_real_complaints()}
-            with left:
-                if tickets:
-                    ticket_id = st.selectbox("Support ticket", list(tickets), key="ticket_id",
-                        format_func=lambda k: f"{k} · {tickets[k]['customer_name']} · {tickets[k]['product_purchased']}")
-                    item = tickets[ticket_id]
-                    complaint, order_id, customer = item["complaint_text"], item["order_id"], item["customer_name"]
-                    st.subheader(item["ticket_subject"])
-                    st.write(complaint)
-                else:
-                    st.info("No tickets available. Select Custom claim to enter one.")
-            if ticket_id:
-                with right.container(border=True):
-                    st.subheader("Ticket details")
-                    for label, field in [("Order", "order_id"), ("Product", "product_purchased"),
-                                         ("Type", "ticket_type"), ("Priority", "ticket_priority")]:
-                        st.markdown(f"**{label}** · {item[field]}")
+            if tickets:
+                ticket_id = choose_ticket(tickets)
+                item = tickets[ticket_id]
+                complaint, order_id, customer = item["complaint_text"], item["order_id"], item["customer_name"]
+                show_ticket(item)
+            else:
+                st.info("No tickets available. Select Custom claim to enter one.")
         else:
-            with left:
-                complaint = st.text_area("Customer complaint", height=145, key="custom_complaint")
-            with right:
-                order_id = st.text_input("Order ID", placeholder="BBY-100001", key="custom_order").strip().upper()
-                customer = st.text_input("Customer name (optional)", key="custom_customer").strip()
-        st.divider()
-        use_agent = st.checkbox("Include the Groq policy agent's review", disabled=not GROQ_API_KEY,
-            help="Sends the complaint and retrieved policy passages to Groq for review.")
-        if st.button("Analyze claim", type="primary", disabled=mode == "Existing ticket" and not ticket_id):
+            with st.container(border=True, key="custom_form"):
+                left, right = st.columns([1.65, 1], gap="medium")
+                with left:
+                    complaint = st.text_area("Customer complaint", height=161, key="custom_complaint",
+                                             placeholder="Paste the customer's message here…")
+                with right:
+                    order_id = st.text_input("Order ID", placeholder="BBY-100001", key="custom_order").strip().upper()
+                    customer = st.text_input("Customer name (optional)", key="custom_customer").strip()
+        with st.container(horizontal=True, vertical_alignment="center", key="run_claim"):
+            use_agent = st.toggle("Include Groq policy review", disabled=not GROQ_API_KEY,
+                help="Sends the complaint and retrieved policy passages to Groq for review." if GROQ_API_KEY
+                else "Set GROQ_API_KEY to enable the optional policy review.")
+            analyze = st.button("Analyze claim", type="primary", icon=":material/arrow_forward:",
+                                icon_position="right", disabled=mode == "Existing ticket" and not ticket_id)
+        if analyze:
             if not order_id:
                 match = re.search(r"\b(?:BBY|NR)-[0-9]+\b", complaint, re.IGNORECASE)
                 order_id = match.group().upper() if match else ""
@@ -296,20 +381,24 @@ if active_view == "Claim workspace":
         case = st.session_state.chats[case_id]
         res = case["result"]
         risk = res["risk_report"]
-        st.title(case["title"])
-        st.caption(f"Order {case['order']} · {case['status']}")
-        st.subheader("Proposed resolution")
-        st.write(res["verdict"])
+        with st.container(gap=None):
+            st.title(case["title"])
+            st.caption(f"Order {case['order']} · {case['status']}")
+        st.html(f"""
+            <div class="resolution">{icon("fact_check")}
+              <div><h2>Proposed resolution</h2><p>{escape(res["verdict"])}</p></div>
+            </div>
+        """)
         cols = st.columns(4)
         cols[0].metric("Risk score", "Pending" if risk["risk_score"] is None else f"{risk['risk_score']}/100")
         cols[1].metric("Risk tier", risk["risk_level"].title())
         cols[2].metric("Financial exposure", "Unknown" if risk["financial_exposure"] is None else f"${risk['financial_exposure']:,.2f}")
         cols[3].metric("Tool calls", res["tool_calls_made"])
-        st.caption(risk["recommended_action"].replace("_", " ").title())
+        st.caption("Recommended action · " + risk["recommended_action"].replace("_", " ").capitalize())
         review, response, policies, evidence = st.tabs(["Case review", "Customer response", "Policy search", "Physical evidence"])
         with review:
             st.markdown("**Customer complaint**")
-            st.write(case["complaint"])
+            st.html(f'<div class="message">{complaint_body(case["complaint"])}</div>')
             with st.expander("Analysis and cited policies"):
                 st.markdown(res["analysis"])
             with st.expander("Tool results"):
@@ -317,7 +406,7 @@ if active_view == "Claim workspace":
                     st.markdown(f"**{t['tool']}**")
                     st.caption(str(t["args"]))
                     st.text(t["result"])
-            st.download_button("Download analysis dossier", case["pdf"], res["dossier_pdf_filename"], "application/pdf")
+            st.download_button("Download analysis dossier", case["pdf"], res["dossier_pdf_filename"], "application/pdf", icon=":material/download:")
         with response:
             st.text_area("Response draft", value=case["draft"], key=f"draft_{case_id}", height=260,
                          on_change=save_draft, args=(case_id,))
@@ -325,7 +414,7 @@ if active_view == "Claim workspace":
             actions = st.columns(3)
             for col, label, status in zip(actions, ["Approve draft", "Mark for escalation", "Reject proposal"],
                                            ["Approved", "Marked for escalation", "Rejected"]):
-                if col.button(label, use_container_width=True, disabled=not case["draft"].strip()):
+                if col.button(label, type="primary" if status == "Approved" else "secondary", width="stretch", disabled=not case["draft"].strip()):
                     case["status"] = status
                     st.rerun()
             st.download_button("Download current draft", case["draft"], f"{case['order']}-response.txt", "text/plain")
@@ -392,12 +481,12 @@ elif active_view == "Complaint explorer":
             # Filters
             col_f1, col_f2, col_f3 = st.columns(3)
             types = ["All"] + sorted(list(df["ticket_type"].dropna().unique()))
-            sel_type = col_f1.selectbox("Filter by Ticket Type:", types, key="sb_type")
+            sel_type = col_f1.selectbox("Ticket type", types, key="sb_type")
 
             priorities = ["All"] + sorted(list(df["ticket_priority"].dropna().unique()))
-            sel_prio = col_f2.selectbox("Filter by Priority:", priorities, key="sb_prio")
+            sel_prio = col_f2.selectbox("Priority", priorities, key="sb_prio")
 
-            search_q = col_f3.text_input("Search Customer or Product:", "", key="ti_search")
+            search_q = col_f3.text_input("Search customer, product or message", "", key="ti_search")
 
             # Apply filtering
             filtered_df = df.copy()
@@ -415,14 +504,17 @@ elif active_view == "Complaint explorer":
 
             # Metrics
             col_m1, col_m2, col_m3, col_m4 = st.columns(4)
-            col_m1.metric("Total Tickets", len(df))
-            col_m2.metric("Filtered Matches", len(filtered_df))
-            col_m3.metric("Critical Tickets", len(df[df["ticket_priority"] == "Critical"]))
-            col_m4.metric("Refund Requests", len(df[df["ticket_type"] == "Refund request"]))
+            col_m1.metric("Total tickets", f"{len(df):,}")
+            col_m2.metric("Matching tickets", f"{len(filtered_df):,}")
+            col_m3.metric("Critical tickets", len(df[df["ticket_priority"] == "Critical"]))
+            col_m4.metric("Refund requests", len(df[df["ticket_type"] == "Refund request"]))
 
             st.dataframe(
                 filtered_df[["ticket_id", "order_id", "customer_name", "product_purchased", "ticket_type", "ticket_priority", "date_of_purchase"]],
-                use_container_width=True,
+                column_config={"ticket_id": "Ticket", "order_id": "Order", "customer_name": "Customer",
+                               "product_purchased": "Product", "ticket_type": "Type",
+                               "ticket_priority": "Priority", "date_of_purchase": "Purchased"},
+                width="stretch",
                 height=300,
                 hide_index=True,
             )
@@ -431,24 +523,17 @@ elif active_view == "Complaint explorer":
             st.subheader("Ticket details")
             if not filtered_df.empty:
                 inspect_idx = st.selectbox(
-                    "Select a ticket to inspect details:",
+                    "Support ticket",
                     range(len(filtered_df)),
                     format_func=lambda i: f"{filtered_df.iloc[i]['ticket_id']} - {filtered_df.iloc[i]['customer_name']} ({filtered_df.iloc[i]['product_purchased']})",
                     key="sb_inspect"
                 )
                 item = filtered_df.iloc[inspect_idx]
-                col_d1, col_d2 = st.columns([1.5, 1])
-                with col_d1:
-                    st.markdown(f"**Customer:** {item['customer_name']} (`{item['customer_email']}`)")
-                    st.markdown(f"**Product:** `{item['product_purchased']}` | **Purchased:** {item['date_of_purchase']}")
-                    st.markdown(f"**Ticket Type:** `{item['ticket_type']}` | **Priority:** `{item['ticket_priority']}`")
-                    st.info(f"**Customer Description:**\n\n{item['complaint_text']}")
-                with col_d2:
-                    st.markdown("### 📦 Associated ERP Order Record")
+                show_ticket(item)
+                with st.expander("Full order record"):
                     from src.tools import lookup_order
                     st.text(lookup_order.invoke({"order_id": item["order_id"]}))
-
-                st.button("Open ticket in claim workspace", on_click=start_intake, args=(item["ticket_id"],))
+                st.button("Open ticket in claim workspace", type="primary", on_click=start_intake, args=(item["ticket_id"],))
             else:
                 st.info("No tickets match these filters.")
 
@@ -456,8 +541,8 @@ elif active_view == "Complaint explorer":
         bitext_data = load_bitext_queries()
         if bitext_data:
             df_btx = pd.DataFrame(bitext_data)
-            st.metric("Total Bitext Queries", len(df_btx))
-            st.dataframe(df_btx, use_container_width=True, height=350, hide_index=True)
+            st.metric("Bitext queries", len(df_btx))
+            st.dataframe(df_btx, width="stretch", height=350, hide_index=True)
         else:
             st.info("No Bitext queries file found.")
 
@@ -465,8 +550,8 @@ elif active_view == "Complaint explorer":
         lb_clauses = load_legalbench_clauses()
         if lb_clauses:
             df_lb = pd.DataFrame(lb_clauses)
-            st.metric("Total Legal Clauses", len(df_lb))
-            st.dataframe(df_lb, use_container_width=True, height=350, hide_index=True)
+            st.metric("Legal clauses", len(df_lb))
+            st.dataframe(df_lb, width="stretch", height=350, hide_index=True)
         else:
             st.info("No LegalBench clauses file found.")
 
@@ -497,7 +582,7 @@ elif active_view == "Policy library":
             col_list, col_preview = st.columns([1.1, 1.2])
             with col_list:
                 st.subheader(f"Matching documents ({len(matches):,})")
-                st.dataframe(pd.DataFrame(matches), use_container_width=True, height=280, hide_index=True)
+                st.dataframe(pd.DataFrame(matches), width="stretch", height=280, hide_index=True)
                 names = [r["File"] for r in matches]
                 chosen = st.selectbox("Document to preview", names)
                 path = POLICIES_DIR / chosen
@@ -519,7 +604,7 @@ elif active_view == "Policy library":
             st.caption(f"{len(subset):,} clauses")
             columns = [name for name in ["doc_id", "company", "topic", "topic_summary", "unfairness_evaluation", "clause_text"]
                        if name in subset]
-            st.dataframe(subset[columns], use_container_width=True, height=420, hide_index=True)
+            st.dataframe(subset[columns], width="stretch", height=420, hide_index=True)
 
 
 # VIEW 4: RAG BENCHMARK & FINE-TUNING HUB
@@ -560,14 +645,15 @@ elif active_view == "RAG evaluation":
         questions = load_benchmark_questions()
 
         col_k1, col_k2, col_k3, col_k4 = st.columns(4)
-        col_k1.metric("Benchmark Questions", len(questions))
+        col_k1.metric("Questions", len(questions))
         reranked = report.get("Hybrid + Cross-Encoder Reranker", {})
         if reranked:
-            col_k2.metric("MRR (Hybrid + Reranker)", f"{reranked['MRR']:.4f}")
+            col_k2.metric("MRR", f"{reranked['MRR']:.4f}")
             col_k3.metric("Recall@3", f"{reranked['Metrics']['Recall@3']:.1%}")
             col_k4.metric("Precision@1", f"{reranked['Metrics']['Precision@1']:.1%}")
             if "Judged Questions" in reranked:
-                st.caption(f"Scores average over {reranked['Judged Questions']} questions with reference chunks.")
+                st.caption(f"Hybrid search with reranking · {reranked['Judged Questions']} questions with reference passages. "
+                           "MRR measures how early the first match appears. Recall and precision measure which passages were retrieved.")
 
         st.divider()
 
@@ -585,13 +671,13 @@ elif active_view == "RAG evaluation":
                     "Recall@5": f"{data['Metrics'].get('Recall@5', 0)*100:.1f}%",
                     "Precision@5": f"{data['Metrics'].get('Precision@5', 0)*100:.1f}%",
                 })
-            st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(comp_rows), width="stretch", hide_index=True)
 
         st.divider()
         st.subheader("Reference questions")
         if questions:
             q_options = [f"{q['query_id']}: {q['question']}" for q in questions]
-            selected_q_idx = st.selectbox("Select a benchmark question to test:", range(len(q_options)), format_func=lambda i: q_options[i])
+            selected_q_idx = st.selectbox("Benchmark question", range(len(q_options)), format_func=lambda i: q_options[i])
             target_q = questions[selected_q_idx]
 
             col_q1, col_q2 = st.columns(2)
@@ -602,8 +688,8 @@ elif active_view == "RAG evaluation":
                 st.markdown(f"**Ground Truth Passage:**\n\n```text\n{target_q['passage']}\n```")
 
             with col_q2:
-                st.markdown("### ⚡ Live System Retrieval")
-                if st.button("Run Live Retrieval Test"):
+                st.markdown("### Live retrieval")
+                if st.button("Run retrieval test"):
                     with st.spinner("Retrieving via Hybrid + Cross-Encoder..."):
                         from src.retriever import get_retriever
                         try:
@@ -615,7 +701,7 @@ elif active_view == "RAG evaluation":
     with tab_eval2:
         ft_report = load_fine_tuning_report()
         if ft_report:
-            st.subheader("🔬 Fine-Tuning Experiment: Domain-Adapted Embeddings")
+            st.subheader("Domain-adapted embeddings")
 
 
             base_m = ft_report.get("baseline_metrics", {})
@@ -632,17 +718,17 @@ elif active_view == "RAG evaluation":
 
             col_d1, col_d2 = st.columns([1.2, 1])
             with col_d1:
-                st.markdown("### 📊 Baseline vs Fine-Tuned Metric Comparison")
+                st.markdown("### Metric comparison")
                 df_ft = pd.DataFrame([
                     {"Metric": "MRR (Mean Reciprocal Rank)", "Pre-Trained Baseline": f"{base_m.get('mrr', 0):.4f}", "Domain Fine-Tuned": f"{fine_m.get('mrr', 0):.4f}", "Delta (Lift)": f"+{lift.get('mrr_delta', 0):.4f}"},
                     {"Metric": "Recall@1 (Top-1 Match)", "Pre-Trained Baseline": f"{base_m.get('recall_at_1', 0)*100:.1f}%", "Domain Fine-Tuned": f"{fine_m.get('recall_at_1', 0)*100:.1f}%", "Delta (Lift)": f"+{lift.get('recall_at_1_delta', 0)*100:.1f}%"},
                     {"Metric": "Recall@3 (Top-3 Coverage)", "Pre-Trained Baseline": f"{base_m.get('recall_at_3', 0)*100:.1f}%", "Domain Fine-Tuned": f"{fine_m.get('recall_at_3', 0)*100:.1f}%", "Delta (Lift)": f"+{lift.get('recall_at_3_delta', 0)*100:.1f}%"},
                     {"Metric": "Recall@5 (Top-5 Coverage)", "Pre-Trained Baseline": f"{base_m.get('recall_at_5', 0)*100:.1f}%", "Domain Fine-Tuned": f"{fine_m.get('recall_at_5', 0)*100:.1f}%", "Delta (Lift)": "+0.0%"},
                 ])
-                st.dataframe(df_ft, use_container_width=True, hide_index=True)
+                st.dataframe(df_ft, width="stretch", hide_index=True)
 
             with col_d2:
-                st.markdown("### ⚙️ Training Parameters")
+                st.markdown("### Training parameters")
                 st.markdown(f"- **Base Model:** `{ft_report.get('base_model')}`")
                 st.markdown(f"- **Loss Function:** `{ft_report.get('loss_function')}`")
                 st.markdown(f"- **Epochs:** `{ft_report.get('training_epochs')}`")
@@ -663,41 +749,37 @@ elif active_view == "Dispute analytics":
     if complaints:
         df_c = pd.DataFrame(complaints)
 
-        # Executive KPI Metric Cards
-        col_e1, col_e2, col_e3, col_e4, col_e5 = st.columns(5)
-        st.caption("Ticket count comes from the loaded dataset. Operational rates, timings and financial figures are demo values.")
-        col_e1.metric("Tickets", f"{len(df_c):,}")
-        col_e2.metric("Automation Rate", "84.2%", delta="+6.4% MoM")
-        col_e3.metric("Abuse Prevention", "18.5%", delta="+2.1% flagged")
-        col_e4.metric("Revenue Protected", "$142,650", delta="+14.2% vs budget")
-        col_e5.metric("Avg Resolution Time", "1.4s", delta="-98% vs human")
-
-        st.divider()
+        total, products, critical, refunds = st.columns(4)
+        total.metric("Tickets", f"{len(df_c):,}")
+        products.metric("Products", df_c["product_purchased"].nunique())
+        critical.metric("Critical priority", f"{(df_c['ticket_priority'] == 'Critical').mean():.1%}")
+        refunds.metric("Refund requests", f"{(df_c['ticket_type'] == 'Refund request').sum():,}")
 
         # Row 1 Charts: Category Donut & Priority Stack
         col_ch1, col_ch2 = st.columns(2)
         with col_ch1:
-            st.subheader("🎯 Dispute Breakdown by Category")
+            st.subheader("Ticket categories")
             fig_cat = px.pie(
                 df_c,
                 names="ticket_type",
-                hole=0.45,
-                color_discrete_sequence=px.colors.qualitative.Bold,
+                hole=0.60,
+                color_discrete_sequence=["#116a57", "#76bda5", "#c88b4a", "#587896", "#b5a3cb"],
             )
             fig_cat.update_layout(margin=dict(t=20, b=20, l=10, r=10), height=320, legend=dict(y=0.5))
-            st.plotly_chart(fig_cat, use_container_width=True)
+            st.plotly_chart(fig_cat, width="stretch")
 
         with col_ch2:
-            st.subheader("⚡ Ticket Ingestion by Priority")
+            st.subheader("Tickets by priority")
             fig_prio = px.histogram(
                 df_c,
                 x="ticket_priority",
                 color="ticket_priority",
+                category_orders={"ticket_priority": ["Critical", "High", "Medium", "Low"]},
                 color_discrete_map={
-                    "Critical": "#DC2626",
-                    "High": "#EA580C",
-                    "Medium": "#CA8A04",
-                    "Low": "#16A34A"
+                    "Critical": "#bb4b43",
+                    "High": "#c97943",
+                    "Medium": "#dab155",
+                    "Low": "#38896e"
                 }
             )
             fig_prio.update_layout(
@@ -705,16 +787,16 @@ elif active_view == "Dispute analytics":
                 height=320,
                 showlegend=False,
                 xaxis_title="",
-                yaxis_title="Total Tickets"
+                yaxis_title="Total tickets"
             )
-            st.plotly_chart(fig_prio, use_container_width=True)
+            st.plotly_chart(fig_prio, width="stretch")
 
         st.divider()
 
         # Row 2 Charts: Top Claimed Products & Carrier Reliability Simulation
         col_ch3, col_ch4 = st.columns(2)
         with col_ch3:
-            st.subheader("📦 Top Claimed Electronics Products")
+            st.subheader("Products with the most claims")
             top_prods = df_c["product_purchased"].value_counts().head(8).reset_index()
             top_prods.columns = ["Product", "Claims Count"]
             fig_prod = px.bar(
@@ -722,18 +804,17 @@ elif active_view == "Dispute analytics":
                 x="Claims Count",
                 y="Product",
                 orientation="h",
-                color="Claims Count",
-                color_continuous_scale="Blues"
+                color_discrete_sequence=["#167560"]
             )
             fig_prod.update_layout(
                 margin=dict(t=20, b=20, l=10, r=10),
                 height=340,
                 yaxis=dict(autorange="reversed")
             )
-            st.plotly_chart(fig_prod, use_container_width=True)
+            st.plotly_chart(fig_prod, width="stretch")
 
         with col_ch4:
-            st.subheader("🚚 Carrier Dispute Rate & Non-Receipt Frequency")
+            st.subheader("Dispute rates by carrier")
             st.caption("Illustrative carrier volumes and dispute rates")
             carrier_df = pd.DataFrame([
                 {"Carrier": "FedEx Home Delivery", "Delivered Parcels": 420, "Disputed Claims": 18, "Dispute Rate %": 4.28},
@@ -745,8 +826,7 @@ elif active_view == "Dispute analytics":
                 carrier_df,
                 x="Carrier",
                 y="Dispute Rate %",
-                color="Dispute Rate %",
-                color_continuous_scale="Reds",
+                color_discrete_sequence=["#587896"],
                 text_auto=".1f"
             )
             fig_carrier.update_layout(
@@ -755,6 +835,14 @@ elif active_view == "Dispute analytics":
                 xaxis_title="",
                 yaxis_title="Dispute Rate (%)"
             )
-            st.plotly_chart(fig_carrier, use_container_width=True)
+            st.plotly_chart(fig_carrier, width="stretch")
+
+        with st.expander("Operational metrics · demo data"):
+            st.caption("These example figures illustrate a performance report. They are independent of the tickets above.")
+            automation, abuse, revenue, duration = st.columns(4)
+            automation.metric("Automation rate", "84.2%", delta="+6.4% MoM")
+            abuse.metric("Abuse prevention", "18.5%", delta="+2.1% flagged")
+            revenue.metric("Revenue protected", "$142,650", delta="+14.2% vs budget")
+            duration.metric("Average resolution time", "1.4s", delta="-98% vs human", delta_color="inverse")
     else:
         st.info("No customer complaints loaded.")
