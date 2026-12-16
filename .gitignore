@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.ragas_cache/
+AI-Engineering-Course-main/
+qdrant_storage/
+fine_tuning/
+data/dossiers/
+data/real_orders_database.json
+data/1000_real_customer_complaints.json
+data/policies/POL-*.pdf
+*.tmp

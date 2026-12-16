@@ -1,0 +1,31 @@
+# Core & Utilities
+python-dotenv>=1.0.1
+pydantic>=2.7.0
+pandas>=2.0.0
+reportlab>=4.0.0
+
+# LLM & Framework
+groq>=0.30.0
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-groq>=0.2.0
+langchain-community>=0.3.0
+
+# Vector Store & Retrieval
+qdrant-client>=1.10.0
+langchain-qdrant>=0.2.0
+fastembed>=0.9.0
+langchain-huggingface>=0.1.0
+sentence-transformers>=3.0.0
+accelerate>=1.1.0
+pypdf>=5.0.0
+
+# MCP (Model Context Protocol)
+mcp>=2.0.0
+
+# Hugging Face Datasets
+datasets>=3.0.0
+
+# Web Interface & Analytics
+streamlit>=1.35.0
+plotly>=5.0.0
