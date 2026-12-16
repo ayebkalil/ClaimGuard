@@ -11,3 +11,7 @@ data/real_orders_database.json
 data/1000_real_customer_complaints.json
 data/policies/POL-*.pdf
 *.tmp
+
+# Course handouts stay in the local workspace.
+/AI_Engineering_Project_Topics.pdf
+/Cahier_des_charges_ClaimGuard_AI*.pdf

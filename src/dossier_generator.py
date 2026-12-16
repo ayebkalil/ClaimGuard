@@ -160,7 +160,7 @@ def generate_claim_dossier_pdf(
             Paragraph("Risk Score:", meta_bold),
             Paragraph(f"{score_text} ({risk_data.get('risk_level', 'LOW')})", risk_badge),
             Paragraph("Action Rec:", meta_bold),
-            Paragraph(risk_data.get("recommended_action", "STANDARD_REVIEW"), meta_norm)
+            Paragraph(risk_data.get("recommended_action", "STANDARD_REVIEW").replace("_", " ").title(), meta_norm)
         ],
     ]
     meta_table = Table(meta_data, colWidths=[80, 190, 80, 190])
@@ -195,6 +195,7 @@ def generate_claim_dossier_pdf(
     compare_table = Table(compare_data, colWidths=[270, 270])
     compare_table.setStyle(
         TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("BACKGROUND", (0, 0), (0, 0), colors.HexColor("#EFF6FF")),
             ("BACKGROUND", (1, 0), (1, 0), colors.HexColor("#F0FDF4")),
             ("BACKGROUND", (0, 1), (0, 1), colors.HexColor("#FAFAFA")),
@@ -249,7 +250,7 @@ def generate_claim_dossier_pdf(
     # 6. Final Verdict & Approved Resolution Email
     elements.append(Paragraph("4. Proposed resolution and draft", section_h))
     safe_verdict = verdict.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    safe_email = draft_response.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:600]
+    safe_email = escape(draft_response[:600]).replace("\n", "<br/>")
 
     elements.append(Paragraph(f"<b>Proposed action:</b> {safe_verdict}", body_txt))
     elements.append(Spacer(1, 4))

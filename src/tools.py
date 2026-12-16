@@ -81,7 +81,7 @@ def search_company_policy(query: str) -> str:
     output_lines = [f"Found {len(results['citations'])} relevant policy sections:"]
     for c in results["citations"]:
         output_lines.append(
-            f"\n--- Citation [Document: {c['source_file']} | Page: {c['page']}] (Score: {c['relevance_score']}) ---\n"
+            f"\n--- Citation [Document: {c['source_file']} | {c['location']}: {c['page']}] (Score: {c['relevance_score']}) ---\n"
             f"{c['text']}"
         )
     return "\n".join(output_lines)

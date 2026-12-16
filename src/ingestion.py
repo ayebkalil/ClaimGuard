@@ -130,7 +130,7 @@ def ingest_policies(
                     chunks.append(Document(
                         page_content=f"[{item['company']}] {topic}: {item['clause_text']}",
                         metadata={"company": item["company"], "topic": topic, "doc_id": item["doc_id"],
-                                  "page": int(item["line_number"]) - 1},
+                                  "line_number": int(item["line_number"])},
                     ))
             else:
                 loader = PyPDFLoader(str(path))

@@ -61,16 +61,23 @@ class ClaimGuardRetriever:
         for i, doc in enumerate(docs, 1):
             source_file = doc.metadata.get("source_file", "Unknown Policy")
             page = doc.metadata.get("page", 0)
+            location = "Line" if source_file.endswith(".json") else "Page"
+            if location == "Line":
+                # The original catalog index kept one-based line numbers under "page".
+                page = doc.metadata.get("line_number", page)
+            elif isinstance(page, int):
+                page += 1
             score = doc.metadata.get("rerank_score", 0.0)
             passage = doc.page_content.strip()
 
             formatted_passages.append(
-                f"[Source #{i} | {source_file} (Page {page + 1 if isinstance(page, int) else page}) - Relevance: {score:.3f}]\n{passage}"
+                f"[Source #{i} | {source_file} ({location} {page}) - Relevance: {score:.3f}]\n{passage}"
             )
             citations.append({
                 "rank": i,
                 "source_file": source_file,
-                "page": page + 1 if isinstance(page, int) else page,
+                "page": page,
+                "location": location,
                 "relevance_score": round(score, 3),
                 "text": passage
             })
@@ -92,6 +99,14 @@ def get_retriever() -> ClaimGuardRetriever:
     if _default_retriever is None:
         _default_retriever = ClaimGuardRetriever()
     return _default_retriever
+
+
+def close_retriever():
+    """Release the embedded index before starting another process."""
+    global _default_retriever
+    if _default_retriever is not None:
+        _default_retriever.vector_store.client.close()
+        _default_retriever = None
 
 
 def active_store():

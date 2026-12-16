@@ -183,7 +183,7 @@ def show_sources(sources):
     for c in sources:
         with st.container(border=True):
             st.markdown(f"**{c['source_file']}**")
-            st.caption(f"Page {c['page']} · Rank {c['rank']} · Reranker score {c['relevance_score']:.3f}")
+            st.caption(f"{c.get('location', 'Page')} {c['page']} · Rank {c['rank']} · Reranker score {c['relevance_score']:.3f}")
             st.text(c["text"])
 
 
