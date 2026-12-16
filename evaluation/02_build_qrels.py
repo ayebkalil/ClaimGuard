@@ -10,10 +10,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from qdrant_client import QdrantClient
 from qdrant_client.models import FieldCondition, Filter, MatchValue
-from src.config import COLLECTION_NAME, QDRANT_URL, QDRANT_STORAGE_DIR
-from src.ingestion import is_server_reachable
+from src.config import COLLECTION_NAME
+from src.ingestion import get_client
 
 BENCHMARK_FILE = Path(__file__).resolve().parent / "questions.jsonl"
 QRELS_FILE = Path(__file__).resolve().parent / "qrels.json"
@@ -38,8 +37,7 @@ def build_qrels():
     with BENCHMARK_FILE.open(encoding="utf-8") as f:
         questions = [json.loads(line) for line in f if line.strip()]
 
-    client = (QdrantClient(url=QDRANT_URL) if is_server_reachable(QDRANT_URL)
-              else QdrantClient(path=str(QDRANT_STORAGE_DIR)))
+    client = get_client()
     qrels = {}
     try:
         for q in questions:

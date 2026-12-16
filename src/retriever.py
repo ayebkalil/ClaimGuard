@@ -6,19 +6,14 @@ Modeled after the professor's chat_hybrid.py.
 
 from typing import List, Dict, Any, Optional
 from langchain_core.documents import Document
-from langchain_qdrant import FastEmbedSparse, QdrantVectorStore, RetrievalMode
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_qdrant import QdrantVectorStore, RetrievalMode
 
 from src.config import (
     COLLECTION_NAME,
-    QDRANT_URL,
-    QDRANT_STORAGE_DIR,
-    DENSE_EMBEDDING_MODEL,
-    SPARSE_EMBEDDING_MODEL,
     CANDIDATE_K,
     TOP_N_RERANK,
 )
-from src.ingestion import is_server_reachable
+from src.ingestion import get_client, get_embedding_models
 from src.reranker import rerank_documents
 
 
@@ -33,18 +28,13 @@ class ClaimGuardRetriever:
         self.candidate_k = candidate_k
         self.top_n = top_n
 
-        dense_embeddings = HuggingFaceEmbeddings(model_name=DENSE_EMBEDDING_MODEL)
-        sparse_embeddings = FastEmbedSparse(model_name=SPARSE_EMBEDDING_MODEL)
-
-        server_online = is_server_reachable(QDRANT_URL)
-        storage_kwargs = {"url": QDRANT_URL} if server_online else {"path": str(QDRANT_STORAGE_DIR)}
-
-        self.vector_store = QdrantVectorStore.from_existing_collection(
+        dense_embeddings, sparse_embeddings = get_embedding_models()
+        self.vector_store = QdrantVectorStore(
+            client=get_client(),
             embedding=dense_embeddings,
             sparse_embedding=sparse_embeddings,
             retrieval_mode=RetrievalMode.HYBRID,
             collection_name=self.collection_name,
-            **storage_kwargs,
         )
 
         self.base_retriever = self.vector_store.as_retriever(
@@ -57,12 +47,10 @@ class ClaimGuardRetriever:
         2. Reranks using Cross-Encoder.
         3. Returns top_n most relevant documents with metadata & rerank_score.
         """
-        n = top_n or self.top_n
-        candidates = self.base_retriever.invoke(query)
-        if not candidates:
-            return []
-        reranked = rerank_documents(query, candidates, top_n=n)
-        return reranked
+        retriever = self.base_retriever
+        candidate_docs = retriever.invoke(query)
+        reranked_docs = rerank_documents(query, candidate_docs, top_n=top_n or self.top_n)
+        return reranked_docs
 
     def search_with_citations(self, query: str, top_n: Optional[int] = None) -> Dict[str, Any]:
         """Returns structured citations suitable for tool outputs and display."""
@@ -72,7 +60,7 @@ class ClaimGuardRetriever:
 
         for i, doc in enumerate(docs, 1):
             source_file = doc.metadata.get("source_file", "Unknown Policy")
-            page = doc.metadata.get("page", 1)
+            page = doc.metadata.get("page", 0)
             score = doc.metadata.get("rerank_score", 0.0)
             passage = doc.page_content.strip()
 
@@ -104,6 +92,10 @@ def get_retriever() -> ClaimGuardRetriever:
     if _default_retriever is None:
         _default_retriever = ClaimGuardRetriever()
     return _default_retriever
+
+
+def active_store():
+    return _default_retriever.vector_store if _default_retriever else None
 
 
 if __name__ == "__main__":
