@@ -21,6 +21,7 @@ from src.config import (
     QDRANT_URL,
     QDRANT_STORAGE_DIR,
     DATA_DIR,
+    TICKETS_PATH,
     GROQ_API_KEY,
     GROQ_MODEL_NAME,
 )
@@ -40,7 +41,7 @@ st.set_page_config(
 # --------------------------------------------------
 @st.cache_data
 def load_real_complaints():
-    file_path = DATA_DIR / "1000_real_customer_complaints.json"
+    file_path = TICKETS_PATH
     if file_path.exists():
         with open(file_path, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -192,7 +193,7 @@ if "chats" not in st.session_state:
     st.session_state.current_chat = None
     st.session_state.messages = []
 
-views = ["Claim workspace", "Complaint explorer", "Policy library", "Retrieval evaluation", "Dispute analytics"]
+views = ["Claim workspace", "Complaint explorer", "Policy library", "RAG evaluation", "Dispute analytics"]
 with st.sidebar:
     st.title("ClaimGuard AI")
     active_view = st.radio("Workspace navigation", views, key="view", label_visibility="collapsed")
@@ -213,12 +214,13 @@ with st.sidebar:
         if count is not None:
             st.metric("Indexed chunks", f"{count:,}")
         st.caption(f"Policy agent · {GROQ_MODEL_NAME}")
-        if st.button("Index policy documents", help="Appends policy chunks to the configured collection."):
+        if st.button("Index policy documents", help="Index new and changed policies. Refresh benchmark references after an index change."):
             from src.ingestion import ingest_policies
+            from src.retriever import active_store
             progress = st.progress(0)
             try:
                 with st.spinner("Indexing policies…"):
-                    n = ingest_policies(force_reindex=True, progress_callback=lambda i, total, name: progress.progress(i / total, text=name))
+                    n = ingest_policies(vector_store=active_store(), progress_callback=lambda i, total, name: progress.progress(i / total, text=name))
                 backend_status.clear()
                 st.success(f"Indexed {n:,} chunks.")
             except Exception as exc:
@@ -230,6 +232,8 @@ if active_view == "Claim workspace":
     if case_id is None:
         st.title("Claim workspace")
         st.caption("Review a complaint against the order record and company policies.")
+        if TICKETS_PATH.name == "demo_tickets.json":
+            st.info("Using the fictional demo tickets.")
         st.divider()
         mode = st.radio("Claim source", ["Existing ticket", "Custom claim"], horizontal=True, key="intake_mode")
         ticket_id = None
@@ -297,9 +301,9 @@ if active_view == "Claim workspace":
         st.subheader("Proposed resolution")
         st.write(res["verdict"])
         cols = st.columns(4)
-        cols[0].metric("Risk score", f"{risk['risk_score']}/100")
+        cols[0].metric("Risk score", "Pending" if risk["risk_score"] is None else f"{risk['risk_score']}/100")
         cols[1].metric("Risk tier", risk["risk_level"].title())
-        cols[2].metric("Financial exposure", f"${risk['financial_exposure']:,.2f}")
+        cols[2].metric("Financial exposure", "Unknown" if risk["financial_exposure"] is None else f"${risk['financial_exposure']:,.2f}")
         cols[3].metric("Tool calls", res["tool_calls_made"])
         st.caption(risk["recommended_action"].replace("_", " ").title())
         review, response, policies, evidence = st.tabs(["Case review", "Customer response", "Policy search", "Physical evidence"])
@@ -326,6 +330,8 @@ if active_view == "Claim workspace":
                     st.rerun()
             st.download_button("Download current draft", case["draft"], f"{case['order']}-response.txt", "text/plain")
         with policies:
+            generate_answer = st.checkbox("Generate an answer with Groq", disabled=not GROQ_API_KEY,
+                help="Send the question and five retrieved passages to the same model used in the benchmark.")
             for message in st.session_state.messages:
                 with st.chat_message(message["role"]):
                     st.markdown(message["content"])
@@ -337,12 +343,19 @@ if active_view == "Claim workspace":
                 from src.retriever import get_retriever
                 try:
                     with st.spinner("Retrieving and reranking policy passages…"):
-                        sources = get_retriever().search_with_citations(prompt, top_n=3)["citations"]
+                        sources = get_retriever().search_with_citations(prompt)["citations"]
                 except Exception as exc:
                     st.error(f"Policy search failed: {exc}")
                 else:
+                    answer = f"{len(sources)} policy passages found."
+                    if generate_answer and sources:
+                        try:
+                            from src.generation import generate
+                            answer = generate(prompt, [c["text"] for c in sources])
+                        except Exception as exc:
+                            answer = f"Generation unavailable ({type(exc).__name__}). See retrieved passages below."
                     st.session_state.messages.append({"role": "user", "content": prompt})
-                    st.session_state.messages.append({"role": "assistant", "content": f"{len(sources)} policy passages found.", "sources": sources})
+                    st.session_state.messages.append({"role": "assistant", "content": answer, "sources": sources})
                     save_current_chat()
                     st.rerun()
         with evidence:
@@ -511,9 +524,36 @@ elif active_view == "Policy library":
 
 # VIEW 4: RAG BENCHMARK & FINE-TUNING HUB
 # ==================================================
-elif active_view == "Retrieval evaluation":
-    st.title("Retrieval evaluation")
-    tab_eval1, tab_eval2 = st.tabs(["Retrieval benchmark", "Embedding fine-tuning"])
+elif active_view == "RAG evaluation":
+    st.title("RAG evaluation")
+    tab_eval1, tab_generation, tab_eval2 = st.tabs(["Retrieval", "Generation", "Embedding fine-tuning"])
+
+    with tab_generation:
+        folder = DATA_DIR.parent / "evaluation"
+        if (folder / "generation_results.json").exists():
+            rows = pd.read_json(folder / "generation_results.json")
+            a, b, c = st.columns(3)
+            a.metric("Generated answers", len(rows))
+            b.metric("Mean word-set F1", f"{rows.word_f1.mean():.3f}")
+            c.metric("Mean cosine similarity", f"{rows.cosine.mean():.3f}")
+            st.caption("F1 measures shared words. Cosine similarity compares answer embeddings with the reference.")
+            selected = st.selectbox("Question", rows.index, format_func=lambda i: rows.loc[i, "question"])
+            row = rows.loc[selected]
+            st.markdown("**Generated answer**")
+            st.write(row.answer)
+            st.markdown("**Reference answer**")
+            st.write(row.reference)
+            with st.expander("Retrieved passages"):
+                for source, passage in zip(row.sources, row.contexts):
+                    st.caption(source)
+                    st.text(passage)
+        else:
+            st.info("Run python evaluation/05_evaluate_generation.py to generate answers.")
+        if (folder / "ragas_results.csv").exists():
+            scores = pd.read_csv(folder / "ragas_results.csv")
+            st.subheader(f"Ragas judge sample · {len(scores)} questions")
+            st.dataframe(scores.drop(columns=["question", "answer", "reference"]), hide_index=True)
+
 
     with tab_eval1:
         report = load_benchmark_report()

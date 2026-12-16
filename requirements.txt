@@ -10,6 +10,7 @@ langchain>=0.3.0
 langchain-core>=0.3.0
 langchain-groq>=0.2.0
 langchain-community>=0.3.0
+langchain-text-splitters>=0.3.0
 
 # Vector Store & Retrieval
 qdrant-client>=1.10.0
@@ -25,6 +26,11 @@ mcp>=2.0.0
 
 # Hugging Face Datasets
 datasets>=3.0.0
+
+# TP 05 generation benchmark
+ragas==0.4.4
+openai>=2.0
+numpy>=1.26
 
 # Web Interface & Analytics
 streamlit>=1.35.0
