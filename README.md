@@ -41,7 +41,9 @@ python evaluation/06_ragas.py --limit 2
 python test_all_systems.py
 ```
 
-The 52 curated questions and references are versioned in `evaluation/questions.jsonl`. Run `01_generate_benchmark.py` only to restore that list from the original records. Rebuild the reference IDs after changing the index. The bundled scores describe the original 1,105-chunk snapshot. It contains an older edition of the company catalog with different IDs. A rebuilt collection can yield different rankings.
+Run `python evaluation/01_generate_benchmark.py` to restore the 52 measured questions in `questions.jsonl` from `curated_questions.json`. To create new questions, run `python evaluation/01_generate_benchmark.py --pdf data/policies/novaretail_return_refund_policy.pdf`. Review the separate candidates file and assign unique IDs before adding any to the benchmark.
+
+Rebuild the reference IDs after changing the index. The bundled scores describe the original 1,105-chunk snapshot. It contains an older edition of the company catalog with different IDs. A rebuilt collection can yield different rankings.
 
 Step 05 resumes from `generation_results.json` for identical questions, references, models and contexts. Step 06 follows the TP’s two-question sample. Use `--limit 52` for a larger run. Both steps use Groq quota. The optional embedding experiment in `04_fine_tune_embedding.py` has its own small evaluation corpus.
 
@@ -49,6 +51,7 @@ Step 05 resumes from `generation_results.json` for identical questions, referenc
 
 | Course source | Use in ClaimGuard |
 | --- | --- |
+| [Question creation, TP 05](<AI-Engineering-Course-main/labs/05-Evaluation/Retrieval Evaluation/01-generate_questions.py>) | The optional PDF generator uses the TP’s `Question`, `QuestionList` and `normalize`. It asks for JSON output and checks that each proposed passage occurs on the cited page. |
 | [Invoice Intelligence Hub](<AI-Engineering-Course-main/labs/exercise metadata/app.py>) and [Invoice Chat](AI-Engineering-Course-main/labs/99-exercices/invoices_extractor/app.py) | `app.py` reuses the PDF viewer, `select_chat` and `save_current_chat`. The sidebar opens recent cases, each with its own editable draft and policy-search conversation. The policy library follows the lab’s filtered list and preview layout. |
 | [Hybrid invoice ingestion](<AI-Engineering-Course-main/labs/exercise metadata/ingesting_hybrid.py>) | `src/ingestion.py` follows the PDF loader, SHA-256 hashing, splitter, dense and BM25 embedding setup. ClaimGuard adds policy filenames, page metadata and a local Qdrant backend. |
 | [Hybrid invoice search](<AI-Engineering-Course-main/labs/exercise metadata/chat_hybrid.py>) and [invoice reranker](<AI-Engineering-Course-main/labs/exercise metadata/reranker.py>) | `src/retriever.py` gets 15 candidates. The `rerank` method in `src/reranker.py` is copied directly from the TP. ClaimGuard attaches policy citations to the ranked results. |
