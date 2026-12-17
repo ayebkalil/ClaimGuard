@@ -31,7 +31,7 @@ You are creating a benchmark to evaluate a RAG system on retail policies.
 Read the pages below and generate 2 questions.
 
 Rules:
-- The answer must be written in the text.
+- Write a complete, self-contained answer supported by the text. Include the policy, relevant conditions and units.
 - Copy the passage that contains the answer EXACTLY, word for word (1 to 3 sentences).
 - Give the page number of the passage (the number after "=== PAGE").
 - The question must mention the company or warranty plan, so it is clear which policy it is about.

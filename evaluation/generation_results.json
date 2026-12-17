@@ -2,7 +2,7 @@
   {
     "query_id": "Q001",
     "question": "What is the standard return window for consumer electronics at Best Buy?",
-    "reference": "15 calendar days from the delivery or pickup date.",
+    "reference": "Best Buy gives standard customers 15 calendar days from verified delivery or pickup to return eligible consumer electronics.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "BEST BUY CO., INC. — Official Customer Service & Store Policy\nBest Buy Return & Exchange Policy\nDocument Reference: BBY-POL-RET-2026  |  Effective Date: January 2026\nSection 1: Standard Return & Exchange Timeframes\nBest Buy offers return and exchange privileges calculated starting from the date you receive your merchandise at your delivery\naddress or pick it up at a Best Buy store location.\n1.1 Standard Customer Window\n  General Consumer Electronics: Standard retail customers have 15 calendar days from the verified delivery or pickup date\n to return or exchange eligible hardware, TVs, computers, audio, and accessories.\n My Best Buy Plus™ & My Best Buy Total™ Members: Active members enjoy an extended 60-calendar-day return window\n on almost all standard product purchases.",
@@ -19,13 +19,13 @@
       "bestbuy_return_and_exchange_policy.pdf"
     ],
     "answer": "The standard return window for consumer electronics at Best Buy is **15 calendar days** from the verified delivery or pickup date.",
-    "word_f1": 0.62069,
-    "cosine": 0.58834
+    "word_f1": 0.73684,
+    "cosine": 0.8941
   },
   {
     "query_id": "Q002",
     "question": "How long do My Best Buy Total members have to return purchases?",
-    "reference": "60 calendar days.",
+    "reference": "Active My Best Buy Total members have 60 calendar days to return almost all standard purchases.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "BEST BUY CO., INC. — Official Customer Service & Store Policy\nBest Buy Return & Exchange Policy\nDocument Reference: BBY-POL-RET-2026  |  Effective Date: January 2026\nSection 1: Standard Return & Exchange Timeframes\nBest Buy offers return and exchange privileges calculated starting from the date you receive your merchandise at your delivery\naddress or pick it up at a Best Buy store location.\n1.1 Standard Customer Window\n  General Consumer Electronics: Standard retail customers have 15 calendar days from the verified delivery or pickup date\n to return or exchange eligible hardware, TVs, computers, audio, and accessories.\n My Best Buy Plus™ & My Best Buy Total™ Members: Active members enjoy an extended 60-calendar-day return window\n on almost all standard product purchases.",
@@ -42,13 +42,13 @@
       "bestbuy_shipping_delivery_damaged_items_policy.pdf"
     ],
     "answer": "My Best Buy Total members have a 60‑calendar‑day return window on almost all standard product purchases.",
-    "word_f1": 0.19048,
-    "cosine": 0.43803
+    "word_f1": 0.76471,
+    "cosine": 0.83572
   },
   {
     "query_id": "Q003",
     "question": "What is the return timeframe for cellular phones and activatable tablets?",
-    "reference": "A strict 14 calendar days for all customers including Plus and Total members.",
+    "reference": "Best Buy allows all customers, including Plus and Total members, 14 calendar days to return cellular phones and cellular tablets.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "on almost all standard product purchases.\n Activatable Devices: Cellular phones, cellular tablets, smartwatches with cellular connectivity, and mobile hotspots have a\n strict 14-calendar-day return window for all customers (including Plus and Total members).\nOfficial Best Buy Rule Note: The return period begins on the day the carrier marks the parcel as delivered, not on the order\ncheckout date.\nSection 2: Restocking Fees and Deductions\nTo prevent excessive open-box depreciation on high-value hardware, Best Buy applies restocking fees upon return of opened\nitems:\n  Activatable Cellular Devices: A fixed $45 restocking fee applies to returns or exchanges of unlocked and carrier-activated\n cell phones, smartwatches, and cellular tablets.\n High-End Imaging & Aerial Equipment: A 15% restocking fee applies to opened DSLR cameras, mirrorless camera",
@@ -65,13 +65,13 @@
       "bestbuy_return_and_exchange_policy.pdf"
     ],
     "answer": "The return window for cellular phones and activatable tablets is **14 calendar days** from the day the carrier marks the parcel as delivered.",
-    "word_f1": 0.30303,
-    "cosine": 0.38616
+    "word_f1": 0.42105,
+    "cosine": 0.65096
   },
   {
     "query_id": "Q004",
     "question": "When does the customer return eligibility period officially begin?",
-    "reference": "On the day the carrier marks the parcel as delivered.",
+    "reference": "For a shipped Best Buy order, the return period begins on the date the carrier marks the parcel as delivered.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "NovaRetail Global Corporation — Internal Operations & Customer Service\nReturn & Refund Policy (Doc Ref: POL-RET-2026-V3)\nOfficial Guidelines for Returns, Restocking Fees, Hygiene Exceptions, and Reversals\nArticle 1: Scope and Return Windows\nNovaRetail offers customers a right of withdrawal and return under strict eligibility timelines calculated from the verified\ncarrier delivery timestamp or store purchase receipt date.\n1.1 Standard Return Timeframes\n  Unopened Products: Eligible for a full refund or exchange within 30 calendar days from the confirmed delivery date,\n provided the manufacturer packaging and factory security seals remain completely intact.\n Opened Products (Tested/Inspected): Eligible for return within 14 calendar days from the confirmed delivery date.\n The product must show zero signs of physical damage, heavy wear, or user misuse.",
@@ -88,13 +88,13 @@
       "1000_real_company_policies.json"
     ],
     "answer": "The return eligibility period starts on the **delivery date confirmed by the carrier or logistics tracking system** – i.e., the day the parcel is marked as delivered, not the order checkout date.",
-    "word_f1": 0.41176,
-    "cosine": 0.53671
+    "word_f1": 0.46512,
+    "cosine": 0.72387
   },
   {
     "query_id": "Q005",
     "question": "Can customer service agents approve overdue return requests beyond standard limits?",
-    "reference": "No, it is strictly inadmissible unless authorized by an Operations Director.",
+    "reference": "NovaRetail agents must decline returns after 14 calendar days for opened items or 30 calendar days for unopened items unless an Operations Director authorizes an exception.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "The product must show zero signs of physical damage, heavy wear, or user misuse.\n Overdue Returns: Any return requested beyond 14 calendar days for opened items or beyond 30 calendar days for\n unopened items is strictly inadmissible and must be declined by customer service agents unless authorized by an\nOperations Director.\nPolicy Rule Note: The return window begins on the exact delivery date confirmed by the logistics tracking system, not\nthe order placement date.\nArticle 2: Required Documentation & Physical Conditions\nTo initiate and validate a return, the customer must satisfy all verification prerequisites:\n2.1 Proof of Purchase\n  A valid NovaRetail Order Number (formatted as 'NR-XXXXX') or an official purchase invoice must be supplied.\n  Customer identity and payment account must match the original purchasing record.\n \n2.2 Item Completeness & Packaging",
@@ -111,13 +111,13 @@
       "novaretail_return_refund_policy.pdf"
     ],
     "answer": "No. Customer service agents must decline any return requested beyond 14 days for opened items or 30 days for unopened items, unless they receive explicit authorization from an Operations Director.",
-    "word_f1": 0.26316,
-    "cosine": 0.36237
+    "word_f1": 0.625,
+    "cosine": 0.68243
   },
   {
     "query_id": "Q006",
     "question": "What is the restocking fee for returned cellular phones?",
-    "reference": "A fixed $45 restocking fee.",
+    "reference": "Best Buy charges a fixed $45 restocking fee for returns of opened unlocked or carrier-activated cellular phones.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "on almost all standard product purchases.\n Activatable Devices: Cellular phones, cellular tablets, smartwatches with cellular connectivity, and mobile hotspots have a\n strict 14-calendar-day return window for all customers (including Plus and Total members).\nOfficial Best Buy Rule Note: The return period begins on the day the carrier marks the parcel as delivered, not on the order\ncheckout date.\nSection 2: Restocking Fees and Deductions\nTo prevent excessive open-box depreciation on high-value hardware, Best Buy applies restocking fees upon return of opened\nitems:\n  Activatable Cellular Devices: A fixed $45 restocking fee applies to returns or exchanges of unlocked and carrier-activated\n cell phones, smartwatches, and cellular tablets.\n High-End Imaging & Aerial Equipment: A 15% restocking fee applies to opened DSLR cameras, mirrorless camera",
@@ -134,13 +134,13 @@
       "bestbuy_geek_squad_protection_warranty_policy.pdf"
     ],
     "answer": "The restocking fee for returned cellular phones is **$45**.",
-    "word_f1": 0.42857,
-    "cosine": 0.70572
+    "word_f1": 0.44444,
+    "cosine": 0.81626
   },
   {
     "query_id": "Q007",
     "question": "What restocking fee percentage is charged on opened DSLR cameras and drones?",
-    "reference": "A 15% restocking fee.",
+    "reference": "Best Buy charges a 15% restocking fee for opened DSLR cameras and drones.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " High-End Imaging & Aerial Equipment: A 15% restocking fee applies to opened DSLR cameras, mirrorless camera\n bodies, camera lenses, drones, aerial quadcopters, premium camcorders, and motorized projectors.\n Unopened Items Exemption: No restocking fee applies if the product packaging remains 100% factory-sealed,\n uncompromised, and unopened.\n Missing Accessories: If an item is returned without original accessories (power adapter, remote, cables), the retail\n replacement value of the missing accessory will be deducted from the refund.\nSection 3: Non-Returnable and Final Sale Goods\nThe following categories are non-returnable and non-refundable once opened, registered, or redeemed:\n  Opened Sanitary / In-Ear Audio: In-ear headphones, earbuds (e.g. AirPods, Galaxy Buds, Beats Fit Pro) cannot be returned\n once the retail box seal is broken due to hygiene and health regulations.",
@@ -157,13 +157,13 @@
       "1000_real_company_policies.json"
     ],
     "answer": "The restocking fee for opened DSLR cameras and drones is **15 %**.",
-    "word_f1": 0.4,
-    "cosine": 0.65931
+    "word_f1": 0.75,
+    "cosine": 0.8619
   },
   {
     "query_id": "Q008",
     "question": "Does a customer pay a restocking fee if the merchandise is completely unopened?",
-    "reference": "No, no restocking fee applies if the packaging is factory-sealed.",
+    "reference": "Best Buy waives the restocking fee when the packaging is intact, factory-sealed and unopened.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " High-End Imaging & Aerial Equipment: A 15% restocking fee applies to opened DSLR cameras, mirrorless camera\n bodies, camera lenses, drones, aerial quadcopters, premium camcorders, and motorized projectors.\n Unopened Items Exemption: No restocking fee applies if the product packaging remains 100% factory-sealed,\n uncompromised, and unopened.\n Missing Accessories: If an item is returned without original accessories (power adapter, remote, cables), the retail\n replacement value of the missing accessory will be deducted from the refund.\nSection 3: Non-Returnable and Final Sale Goods\nThe following categories are non-returnable and non-refundable once opened, registered, or redeemed:\n  Opened Sanitary / In-Ear Audio: In-ear headphones, earbuds (e.g. AirPods, Galaxy Buds, Beats Fit Pro) cannot be returned\n once the retail box seal is broken due to hygiene and health regulations.",
@@ -180,13 +180,13 @@
       "novaretail_conduct_disputes_escalation.pdf"
     ],
     "answer": "No. If the product remains 100 % factory‑sealed and unopened, the policy exempts it from any restocking fee.",
-    "word_f1": 0.51852,
-    "cosine": 0.84266
+    "word_f1": 0.45161,
+    "cosine": 0.67555
   },
   {
     "query_id": "Q009",
     "question": "What happens if a returned item is missing an essential original accessory?",
-    "reference": "The retail replacement value of the missing accessory will be deducted from the refund.",
+    "reference": "Best Buy deducts the retail replacement cost of a missing original accessory from the refund.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Customer identity and payment account must match the original purchasing record.\n \n2.2 Item Completeness & Packaging\n  All original accessories (power adapters, cables, remote controls, stylus pens), instruction manuals, and retail\n packaging must be included in the return shipment.\n If non-essential accessories (e.g. charging cable) are missing, a 15% restocking fee will be deducted from the refund\n total.\n If core functional components (e.g. battery, laptop charger) are absent, the return will be rejected and sent back to the\n customer at their expense.\nArticle 3: Ineligible and Restricted Goods (Hygiene & Digital Exceptions)\nThe following product categories are non-refundable and exempt from return rights once unsealed or activated:\n  In-Ear Headphones & Earbuds: Due to strict health, hygiene, and sanitary regulations, in-ear audio devices (e.g.,",
@@ -203,13 +203,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "If a returned item is missing an essential original accessory (such as a battery, laptop charger, or other core functional component), the return will be rejected. The item will be sent back to the customer at their expense, and the customer will be responsible for the return shipping costs.",
-    "word_f1": 0.20408,
-    "cosine": 0.65729
+    "word_f1": 0.19608,
+    "cosine": 0.57736
   },
   {
     "query_id": "Q010",
     "question": "What percentage deduction is applied for missing non-essential accessories under NovaRetail policy?",
-    "reference": "A 15% restocking fee will be deducted.",
+    "reference": "NovaRetail deducts a 15% restocking fee from the refund for missing non-essential accessories.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Customer identity and payment account must match the original purchasing record.\n \n2.2 Item Completeness & Packaging\n  All original accessories (power adapters, cables, remote controls, stylus pens), instruction manuals, and retail\n packaging must be included in the return shipment.\n If non-essential accessories (e.g. charging cable) are missing, a 15% restocking fee will be deducted from the refund\n total.\n If core functional components (e.g. battery, laptop charger) are absent, the return will be rejected and sent back to the\n customer at their expense.\nArticle 3: Ineligible and Restricted Goods (Hygiene & Digital Exceptions)\nThe following product categories are non-refundable and exempt from return rights once unsealed or activated:\n  In-Ear Headphones & Earbuds: Due to strict health, hygiene, and sanitary regulations, in-ear audio devices (e.g.,",
@@ -226,13 +226,13 @@
       "novaretail_return_refund_policy.pdf"
     ],
     "answer": "15% deduction.",
-    "word_f1": 0.22222,
-    "cosine": 0.64666
+    "word_f1": 0.125,
+    "cosine": 0.40365
   },
   {
     "query_id": "Q011",
     "question": "Can in-ear headphones or AirPods be returned if the box has been opened?",
-    "reference": "No, in-ear audio cannot be returned once the seal is broken due to hygiene regulations.",
+    "reference": "Best Buy does not accept returns of in-ear headphones or earbuds such as AirPods once the retail box seal is broken, for hygiene reasons.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " In-Ear Headphones & Earbuds: Due to strict health, hygiene, and sanitary regulations, in-ear audio devices (e.g.,\n NovaBuds, AirPods) cannot be returned once the retail box seal is broken.\n Digital Software, Licenses & Gift Cards: Downloadable software codes, videogame product keys, and digital gift\n cards are strictly non-refundable once issued.",
@@ -249,13 +249,13 @@
       "bestbuy_return_and_exchange_policy.pdf"
     ],
     "answer": "No. Once the retail box seal on in‑ear headphones or AirPods has been broken, they are non‑returnable.",
-    "word_f1": 0.4,
-    "cosine": 0.66916
+    "word_f1": 0.5,
+    "cosine": 0.71136
   },
   {
     "query_id": "Q012",
     "question": "Are downloadable digital software codes and gift cards eligible for return?",
-    "reference": "They are non-returnable and non-refundable once issued or redeemed.",
+    "reference": "Best Buy treats downloadable software licenses and gift cards as non-returnable and non-refundable once opened, registered or redeemed.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " In-Ear Headphones & Earbuds: Due to strict health, hygiene, and sanitary regulations, in-ear audio devices (e.g.,\n NovaBuds, AirPods) cannot be returned once the retail box seal is broken.\n Digital Software, Licenses & Gift Cards: Downloadable software codes, videogame product keys, and digital gift\n cards are strictly non-refundable once issued.",
@@ -273,12 +273,12 @@
     ],
     "answer": "No – downloadable software codes and digital gift cards are strictly non‑refundable once issued.",
     "word_f1": 0.5,
-    "cosine": 0.67004
+    "cosine": 0.67133
   },
   {
     "query_id": "Q013",
     "question": "Can opened printer ink cartridges or consumable screen protectors be refunded?",
-    "reference": "No, opened consumables cannot be returned.",
+    "reference": "Best Buy does not refund unsealed printer ink cartridges or peeled screen protector sheets.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "once the retail box seal is broken due to hygiene and health regulations.\n Digital Content & Cards: Prepaid gaming cards, downloadable software licenses, Microsoft Office keys, and gift cards.\n  Opened Consumables: Unsealed printer ink and toner cartridges, opened batteries, cleaning fluids, and peeled screen\n protector sheets.\n Custom Orders & Personalized Items: Custom-configured computers and custom installation labor.\n \nSection 4: Refund Processing & Channels",
@@ -296,12 +296,12 @@
     ],
     "answer": "I don't know.",
     "word_f1": 0.0,
-    "cosine": 0.02167
+    "cosine": 0.05655
   },
   {
     "query_id": "Q014",
     "question": "Are customized built-to-order computers eligible for standard returns?",
-    "reference": "No, custom PC builds are non-returnable.",
+    "reference": "NovaRetail does not accept standard returns of custom-built computers with non-standard hardware configurations requested by the customer.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Consumables: Opened ink cartridges, thermal paste, screen protector foils once peeled, and unsealed disposable\n battery packs.\n Customized or Built-to-Order Computers: Custom PC builds with non-standard hardware configurations requested\n by the customer are non-returnable.\nPolicy Rule Note: Hygiene restrictions apply immediately upon opening the factory seal, even if the device was used for\nonly a few minutes.\nArticle 4: Refund Processing & Reversal Methods\nOnce the returned parcel arrives at the NovaRetail Central Logistics Center, the hardware undergoes a physical\ninspection within 3 to 5 business days.\n  Approved refunds are automatically credited back to the original method of payment (Credit Card, PayPal, or Bank\n Transfer) within 5 to 7 business days.\n Standard shipping fees are non-refundable, unless the return resulted from an explicit shipping error or defective",
@@ -318,13 +318,13 @@
       "bestbuy_return_and_exchange_policy.pdf"
     ],
     "answer": "No, customized built‑to‑order computers are not eligible for standard returns.",
-    "word_f1": 0.21053,
-    "cosine": 0.56939
+    "word_f1": 0.33333,
+    "cosine": 0.57006
   },
   {
     "query_id": "Q015",
     "question": "Does the hygiene restriction apply if earbuds were used for only a few minutes?",
-    "reference": "Yes, hygiene restrictions apply immediately upon unsealing.",
+    "reference": "NovaRetail's hygiene restriction applies as soon as the factory seal on earbuds is opened, even if they were used for only a few minutes.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Consumables: Opened ink cartridges, thermal paste, screen protector foils once peeled, and unsealed disposable\n battery packs.\n Customized or Built-to-Order Computers: Custom PC builds with non-standard hardware configurations requested\n by the customer are non-returnable.\nPolicy Rule Note: Hygiene restrictions apply immediately upon opening the factory seal, even if the device was used for\nonly a few minutes.\nArticle 4: Refund Processing & Reversal Methods\nOnce the returned parcel arrives at the NovaRetail Central Logistics Center, the hardware undergoes a physical\ninspection within 3 to 5 business days.\n  Approved refunds are automatically credited back to the original method of payment (Credit Card, PayPal, or Bank\n Transfer) within 5 to 7 business days.\n Standard shipping fees are non-refundable, unless the return resulted from an explicit shipping error or defective",
@@ -341,13 +341,13 @@
       "1000_real_company_policies.json"
     ],
     "answer": "Yes. The policy states that hygiene restrictions apply immediately upon opening the factory seal, even if the earbuds were used for only a few minutes.",
-    "word_f1": 0.4,
-    "cosine": 0.55628
+    "word_f1": 0.59574,
+    "cosine": 0.82093
   },
   {
     "query_id": "Q016",
     "question": "How long does a mail-in return take to post to a customer account after inspection?",
-    "reference": "Within 7 to 10 business days after a 3 to 5 day inspection.",
+    "reference": "Best Buy mail-in refunds post within 7 to 10 business days after inspection.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "Returns can be completed at any Best Buy store nationwide or returned via mail using a prepaid Best Buy UPS/FedEx shipping\nlabel.\n  Store Returns: Refunds to credit cards or debit cards are initiated immediately upon in-store inspection, posting within 3 to 5\n business days depending on your bank.\n Mail-In Returns: Inspected at the Best Buy Return Center within 3 to 5 business days of receipt. Refunds post within 7 to 10\n business days.\n Shipping Charges: Original delivery and shipping charges are non-refundable unless the return is due to a Best Buy error,\n carrier damage, or defective merchandise.",
@@ -364,13 +364,13 @@
       "novaretail_return_refund_policy.pdf"
     ],
     "answer": "Mail‑in returns are refunded within **7 to 10 business days** after the inspection is completed.",
-    "word_f1": 0.57143,
-    "cosine": 0.59161
+    "word_f1": 0.66667,
+    "cosine": 0.76293
   },
   {
     "query_id": "Q017",
     "question": "Are original delivery and shipping charges refunded during a standard return?",
-    "reference": "No, unless due to store error, carrier damage, or defect.",
+    "reference": "Best Buy does not refund original shipping or delivery charges unless the return results from a Best Buy error, carrier damage or defective merchandise.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "Returns can be completed at any Best Buy store nationwide or returned via mail using a prepaid Best Buy UPS/FedEx shipping\nlabel.\n  Store Returns: Refunds to credit cards or debit cards are initiated immediately upon in-store inspection, posting within 3 to 5\n business days depending on your bank.\n Mail-In Returns: Inspected at the Best Buy Return Center within 3 to 5 business days of receipt. Refunds post within 7 to 10\n business days.\n Shipping Charges: Original delivery and shipping charges are non-refundable unless the return is due to a Best Buy error,\n carrier damage, or defective merchandise.",
@@ -387,13 +387,13 @@
       "novaretail_return_refund_policy.pdf"
     ],
     "answer": "No. Original delivery and shipping charges are not refunded for a standard return unless the return is due to a Best Buy error, carrier damage, or defective merchandise.",
-    "word_f1": 0.44444,
-    "cosine": 0.38426
+    "word_f1": 0.7234,
+    "cosine": 0.81893
   },
   {
     "query_id": "Q018",
     "question": "What bonus is offered to customers who choose store credit instead of cash refund?",
-    "reference": "An additional 5% bonus credit.",
+    "reference": "NovaRetail adds a 5% bonus to the voucher balance when the customer chooses store credit instead of a cash refund.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Standard shipping fees are non-refundable, unless the return resulted from an explicit shipping error or defective\n dispatch committed by NovaRetail.\n If the customer opts for a NovaRetail Store Credit Voucher instead of cash refund, an additional 5% bonus credit is\n added to their voucher balance.",
@@ -410,13 +410,13 @@
       "bestbuy_return_and_exchange_policy.pdf"
     ],
     "answer": "A 5% bonus credit is added to the store‑credit voucher balance.",
-    "word_f1": 0.375,
-    "cosine": 0.78147
+    "word_f1": 0.62069,
+    "cosine": 0.76235
   },
   {
     "query_id": "Q019",
     "question": "How fast do in-store debit/credit card refunds appear on customer accounts?",
-    "reference": "They post within 3 to 5 business days.",
+    "reference": "Best Buy initiates credit and debit card refunds immediately after in-store inspection. The refund posts within 3 to 5 business days, depending on the bank.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "Returns can be completed at any Best Buy store nationwide or returned via mail using a prepaid Best Buy UPS/FedEx shipping\nlabel.\n  Store Returns: Refunds to credit cards or debit cards are initiated immediately upon in-store inspection, posting within 3 to 5\n business days depending on your bank.\n Mail-In Returns: Inspected at the Best Buy Return Center within 3 to 5 business days of receipt. Refunds post within 7 to 10\n business days.\n Shipping Charges: Original delivery and shipping charges are non-refundable unless the return is due to a Best Buy error,\n carrier damage, or defective merchandise.",
@@ -433,13 +433,13 @@
       "novaretail_return_refund_policy.pdf"
     ],
     "answer": "They’re posted within 3 to 5 business days, depending on your bank.",
-    "word_f1": 0.66667,
-    "cosine": 0.76458
+    "word_f1": 0.47368,
+    "cosine": 0.4025
   },
   {
     "query_id": "Q020",
     "question": "What is the notification deadline for reporting Damaged on Arrival shipments?",
-    "reference": "Strictly within 48 hours of carrier delivery confirmation.",
+    "reference": "Best Buy requires customers to report shipments damaged on arrival within 48 hours of delivery confirmation.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "unboxing:\n  Strict 48-Hour Notification Deadline: The customer must notify NovaRetail Customer Support within 48 hours of\n carrier delivery confirmation.\n Mandatory Photographic Proof: Customer must submit clear photographs showing: (1) The shipping label with\n barcode, (2) The damaged exterior shipping carton, and (3) The damaged item with visible serial number.\n Immediate Expedited Replacement: Once photos are verified, NovaRetail issues an immediate prepaid return label\n and ships an expedited replacement parcel without waiting for carrier reimbursement.\n Late Reports (> 48 Hours): Reports filed after 48 hours cannot be processed under the Damaged-on-Arrival protocol\n and must be handled under standard warranty rules.\nPolicy Rule Note: Agents must verify the carrier delivery timestamp before opening a DOA ticket. Claims submitted after",
@@ -456,13 +456,13 @@
       "bestbuy_shipping_delivery_damaged_items_policy.pdf"
     ],
     "answer": "The notification deadline for reporting Damaged on Arrival shipments is **48 hours**.",
-    "word_f1": 0.2,
-    "cosine": 0.5159
+    "word_f1": 0.42857,
+    "cosine": 0.67215
   },
   {
     "query_id": "Q021",
     "question": "What evidence must a customer provide when reporting shipping transit damage?",
-    "reference": "Photos of damaged shipping carton with barcode, inner packaging, and damaged unit with serial number.",
+    "reference": "For transit damage, Best Buy requires clear photos of the damaged outer box with the carrier barcode visible, the inner retail packaging and the damaged unit showing its serial number.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "confirmation.\n Required Evidence: Customers must furnish clear photos showing: (1) The damaged exterior shipping box with carrier\n barcode label visible, (2) The inner retail packaging, and (3) The damaged unit displaying its serial number.\n Resolution Process: Upon photo submission, Best Buy issues a prepaid return label and immediately dispatches an\n expedited replacement shipment without waiting for carrier claim settlement.\n Claims After 48 Hours: Damage reported after 48 hours is considered accidental damage sustained after delivery and\n cannot be resolved as transit damage.\nOfficial Best Buy Rule Note: Agents must cross-reference the carrier delivery timestamp. If the delivery was 10 days ago, it\ncannot be processed under Damaged-on-Arrival rules.\nSection 3: Missing Parcel & Non-Receipt Investigation",
@@ -479,13 +479,13 @@
       "novaretail_shipping_delivery_disputes.pdf"
     ],
     "answer": "The customer must submit clear photographs that show:\n\n1. The damaged exterior shipping box (with the carrier’s barcode label visible).  \n2. The inner retail packaging.  \n3. The damaged unit itself, with its serial number clearly visible.  \n\n(For NovaRetail, the shipping label with the barcode is also required.)",
-    "word_f1": 0.375,
-    "cosine": 0.72571
+    "word_f1": 0.52459,
+    "cosine": 0.71821
   },
   {
     "query_id": "Q022",
     "question": "Does Best Buy wait for carrier claim settlement before dispatching a DOA replacement?",
-    "reference": "No, an expedited replacement is dispatched immediately without waiting for settlement.",
+    "reference": "Best Buy issues a prepaid return label and immediately sends an expedited replacement for a damaged-on-arrival shipment without waiting for carrier settlement.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "confirmation.\n Required Evidence: Customers must furnish clear photos showing: (1) The damaged exterior shipping box with carrier\n barcode label visible, (2) The inner retail packaging, and (3) The damaged unit displaying its serial number.\n Resolution Process: Upon photo submission, Best Buy issues a prepaid return label and immediately dispatches an\n expedited replacement shipment without waiting for carrier claim settlement.\n Claims After 48 Hours: Damage reported after 48 hours is considered accidental damage sustained after delivery and\n cannot be resolved as transit damage.\nOfficial Best Buy Rule Note: Agents must cross-reference the carrier delivery timestamp. If the delivery was 10 days ago, it\ncannot be processed under Damaged-on-Arrival rules.\nSection 3: Missing Parcel & Non-Receipt Investigation",
@@ -502,13 +502,13 @@
       "novaretail_shipping_delivery_disputes.pdf"
     ],
     "answer": "No. Best Buy issues a prepaid return label and immediately ships an expedited replacement without waiting for carrier claim settlement.",
-    "word_f1": 0.58065,
-    "cosine": 0.56887
+    "word_f1": 0.80952,
+    "cosine": 0.83673
   },
   {
     "query_id": "Q023",
     "question": "How are damage reports processed if filed later than 48 hours after delivery?",
-    "reference": "They cannot be handled as transit damage and must be processed under standard warranty or accidental coverage.",
+    "reference": "Best Buy treats damage reported more than 48 hours after delivery as accidental damage after delivery and declines to resolve it as transit damage.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "confirmation.\n Required Evidence: Customers must furnish clear photos showing: (1) The damaged exterior shipping box with carrier\n barcode label visible, (2) The inner retail packaging, and (3) The damaged unit displaying its serial number.\n Resolution Process: Upon photo submission, Best Buy issues a prepaid return label and immediately dispatches an\n expedited replacement shipment without waiting for carrier claim settlement.\n Claims After 48 Hours: Damage reported after 48 hours is considered accidental damage sustained after delivery and\n cannot be resolved as transit damage.\nOfficial Best Buy Rule Note: Agents must cross-reference the carrier delivery timestamp. If the delivery was 10 days ago, it\ncannot be processed under Damaged-on-Arrival rules.\nSection 3: Missing Parcel & Non-Receipt Investigation",
@@ -525,13 +525,13 @@
       "bestbuy_shipping_delivery_damaged_items_policy.pdf"
     ],
     "answer": "Damage reports filed after the 48‑hour window are **not treated as transit (Damaged‑on‑Arrival) claims**. Instead, they are processed as **standard warranty claims** (i.e., the damage is considered accidental and sustained after delivery). The customer’s request is handled under the normal warranty procedures rather than the expedited DOA process.",
-    "word_f1": 0.37931,
-    "cosine": 0.65107
+    "word_f1": 0.29508,
+    "cosine": 0.62421
   },
   {
     "query_id": "Q024",
     "question": "Why is a 24-hour grace window required before filing a missing package tracer?",
-    "reference": "Carriers occasionally scan deliveries prematurely; 24 hours allows for actual handover.",
+    "reference": "Best Buy requires a 24-hour wait before filing a missing-package tracer because carriers sometimes scan parcels as delivered before handing them over.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "cannot be processed under Damaged-on-Arrival rules.\nSection 3: Missing Parcel & Non-Receipt Investigation\nIf carrier tracking indicates 'Delivered' but the customer cannot locate the parcel:\n  24-Hour Carrier Grace Window: Carriers occasionally scan parcels as delivered prematurely. Customers must allow 24\n hours for carrier handover before filing a formal tracer.\n Carrier Tracer Claim: Best Buy customer support files an official tracer with UPS/FedEx (investigation takes 3 to 5 business\n days).\n Porch Theft with GPS Proof: If the carrier provides geotagged photo proof of delivery to the customer's front door, the parcel\n is legally treated as stolen. Customers must provide a local police report number for claims exceeding $300.",
@@ -548,13 +548,13 @@
       "novaretail_conduct_disputes_escalation.pdf"
     ],
     "answer": "Because carriers sometimes scan a package as “delivered” before it’s actually handed over to the customer. The 24‑hour grace window gives the carrier time to complete the hand‑off, so a tracer isn’t filed prematurely.",
-    "word_f1": 0.18182,
-    "cosine": 0.65349
+    "word_f1": 0.47273,
+    "cosine": 0.65032
   },
   {
     "query_id": "Q025",
     "question": "How long does an official carrier tracer investigation take for a missing package?",
-    "reference": "Between 3 to 5 business days.",
+    "reference": "A UPS or FedEx tracer investigation filed by Best Buy for a missing package takes 3 to 5 business days.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "cannot be processed under Damaged-on-Arrival rules.\nSection 3: Missing Parcel & Non-Receipt Investigation\nIf carrier tracking indicates 'Delivered' but the customer cannot locate the parcel:\n  24-Hour Carrier Grace Window: Carriers occasionally scan parcels as delivered prematurely. Customers must allow 24\n hours for carrier handover before filing a formal tracer.\n Carrier Tracer Claim: Best Buy customer support files an official tracer with UPS/FedEx (investigation takes 3 to 5 business\n days).\n Porch Theft with GPS Proof: If the carrier provides geotagged photo proof of delivery to the customer's front door, the parcel\n is legally treated as stolen. Customers must provide a local police report number for claims exceeding $300.",
@@ -571,13 +571,13 @@
       "novaretail_shipping_delivery_disputes.pdf"
     ],
     "answer": "An official carrier tracer investigation typically takes **3 to 5 business days** to resolve.",
-    "word_f1": 0.52632,
-    "cosine": 0.46018
+    "word_f1": 0.5,
+    "cosine": 0.60572
   },
   {
     "query_id": "Q026",
     "question": "What document must a customer sign before receiving a refund for an unreceived package?",
-    "reference": "A legally binding Declaration of Non-Receipt (DNR).",
+    "reference": "To receive a refund for a missing package, the customer must sign NovaRetail's legally binding Declaration of Non-Receipt.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Any monetary compensation or voucher exceeding $75 requires written sign-off from the Customer Experience\n Director.\nArticle 3: Disputed Facts and Fraud Prevention Protocol\nCustomer claims must be cross-referenced against technical and logistics logs before issuing refunds or replacement\nmerchandise.\n  Fact Discrepancy Flag: If a customer's assertion conflicts with verifiable system facts (e.g. customer asserts item\n arrived yesterday, but delivery occurred 25 days ago; customer asserts package was unsealed, but carrier photo\nproves intact handover), the agent must NOT issue immediate approval.\n The case must be tagged as 'Discrepancy - Human Specialist Review Required'.\n  The agent must politely request documentation (photos, receipts, serial numbers) to substantiate the customer's\n version before taking further action.",
@@ -594,13 +594,13 @@
       "novaretail_return_refund_policy.pdf"
     ],
     "answer": "The customer must sign a legally binding **NovaRetail Declaration of Non‑Receipt (DNR)** before a refund is issued.",
-    "word_f1": 0.64,
-    "cosine": 0.7373
+    "word_f1": 0.72222,
+    "cosine": 0.75103
   },
   {
     "query_id": "Q027",
     "question": "What is required from a customer if a package was stolen with carrier GPS proof?",
-    "reference": "A local police report number for claims exceeding $300.",
+    "reference": "When a geotagged carrier photo confirms delivery to the front door, Best Buy treats the parcel as stolen and requires a local police report number for claims over $300.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Declaration of Non-Receipt (DNR): The customer must sign a legally binding NovaRetail Declaration of Non-Receipt.\n  Resolution: If the carrier confirms misdelivery or cannot furnish GPS/signature proof of handover, NovaRetail\n immediately dispatches a free replacement or issues a 100% refund.\n Stolen Package with GPS Proof: If carrier provides geotagged photo proof of successful delivery to the correct\n address, the parcel is deemed stolen (porch piracy). A local police incident report number is required before insurance\nreplacement can be reviewed.",
@@ -617,13 +617,13 @@
       "bestbuy_shipping_delivery_damaged_items_policy.pdf"
     ],
     "answer": "If a package is deemed stolen based on carrier GPS proof, the customer must provide a local police incident report number before any insurance replacement can be reviewed.",
-    "word_f1": 0.27778,
-    "cosine": 0.38478
+    "word_f1": 0.2963,
+    "cosine": 0.59432
   },
   {
     "query_id": "Q028",
     "question": "Does a standard 1-year manufacturer warranty cover accidental screen cracks?",
-    "reference": "No, standard manufacturer warranties strictly exclude accidental drops and cracked screens.",
+    "reference": "The standard one-year manufacturer warranty excludes accidental physical damage, including cracked screens.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "BEST BUY CO., INC. — Official Customer Service & Store Policy\nGeek Squad Protection & Hardware Warranty Policy\nDocument Reference: BBY-POL-GSP-2026  |  Effective Date: January 2026\nSection 1: Manufacturer Warranty vs. Geek Squad Protection\nProducts purchased from Best Buy carry legal protection against defects through manufacturer warranties and optional Geek\nSquad service contracts.\n1.1 Standard 1-Year Manufacturer Hardware Warranty\n  Most brand-new consumer electronics (laptops, TVs, audio equipment, gaming consoles) include a 1-year limited\n manufacturer warranty covering factory component failures, defective logic boards, and manufacturing defects.\n Standard manufacturer warranties strictly exclude accidental physical damage, drops, water immersion, and cracked\n screens.\n1.2 Geek Squad Protection (GSP) with Accidental Damage from Handling (ADH)",
@@ -640,13 +640,13 @@
       "novaretail_warranty_repairs_policy.pdf"
     ],
     "answer": "No, a standard 1‑year manufacturer warranty does **not** cover accidental screen cracks.",
-    "word_f1": 0.33333,
-    "cosine": 0.81667
+    "word_f1": 0.38462,
+    "cosine": 0.85375
   },
   {
     "query_id": "Q029",
     "question": "What does Geek Squad Protection with Accidental Damage from Handling (ADH) cover?",
-    "reference": "Accidental physical drops, cracked displays, liquid spills, and electrical surges.",
+    "reference": "Geek Squad Protection with Accidental Damage from Handling covers accidental drops, cracked displays, liquid spills and normal electrical surges for 2, 3 or 5 years.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "screens.\n1.2 Geek Squad Protection (GSP) with Accidental Damage from Handling (ADH)\n  GSP with ADH plans cover accidental physical drops, cracked displays, liquid spills, and normal electrical surges for 2, 3, or 5\n years.\n Deductible / Service Fees: Depending on device tier, an accidental handling service claim carries a fixed deductible ($49 for\n mobile devices; $99 for laptops above $1,000).\n Limit of Liability: GSP provides coverage up to the original purchase price of the device or up to three (3) major accidental\n repairs.\nSection 2: Battery Replacement & Degradation Policy\nRechargeable batteries in laptops, tablets, and smartphones naturally lose charge retention over time.\n  Geek Squad Battery Guarantee: Under Geek Squad Protection, a one-time free battery replacement is provided if the device",
@@ -663,13 +663,13 @@
       "novaretail_warranty_repairs_policy.pdf"
     ],
     "answer": "Geek Squad Protection with Accidental Damage from Handling (ADH) covers:\n\n* Accidental physical drops  \n* Cracked displays  \n* Liquid spills  \n* Normal electrical surges  \n\nThe plan is available for 2, 3, or 5 years.  \n* Deductible/Service Fees: $49 for mobile devices; $99 for laptops above $1,000.  \n* Limit of Liability: coverage up to the device’s original purchase price or up to three major accidental repairs, whichever comes first.",
-    "word_f1": 0.26866,
-    "cosine": 0.49583
+    "word_f1": 0.5679,
+    "cosine": 0.76364
   },
   {
     "query_id": "Q030",
     "question": "What service deductible applies to laptop accidental damage claims under Geek Squad Protection?",
-    "reference": "$99 for laptops above $1,000.",
+    "reference": "Geek Squad Protection charges a $99 accidental handling deductible for laptops priced above $1,000.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "screens.\n1.2 Geek Squad Protection (GSP) with Accidental Damage from Handling (ADH)\n  GSP with ADH plans cover accidental physical drops, cracked displays, liquid spills, and normal electrical surges for 2, 3, or 5\n years.\n Deductible / Service Fees: Depending on device tier, an accidental handling service claim carries a fixed deductible ($49 for\n mobile devices; $99 for laptops above $1,000).\n Limit of Liability: GSP provides coverage up to the original purchase price of the device or up to three (3) major accidental\n repairs.\nSection 2: Battery Replacement & Degradation Policy\nRechargeable batteries in laptops, tablets, and smartphones naturally lose charge retention over time.\n  Geek Squad Battery Guarantee: Under Geek Squad Protection, a one-time free battery replacement is provided if the device",
@@ -687,12 +687,12 @@
     ],
     "answer": "I don't know.",
     "word_f1": 0.0,
-    "cosine": 0.00084
+    "cosine": 0.06078
   },
   {
     "query_id": "Q031",
     "question": "What is the battery health threshold required for a free battery replacement under Geek Squad Protection?",
-    "reference": "When the battery fails to hold at least 80% of its original factory capacity.",
+    "reference": "Geek Squad Protection provides one free battery replacement if the battery holds less than 80% of its original factory charge capacity during the plan term.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "battery fails to hold at least 80% of its original factory charge capacity during the plan term.\n Standard Manufacturer Warranty Battery Rule: Manufacturer warranties cover battery defects only within the first 12\n months if health drops below 80%. Battery aging after 12 months without GSP is deemed normal wear and tear.\nSection 3: Repair, Replace, or Reimburse Hierarchy\nWhen a hardware failure or defect is verified by Geek Squad precinct technicians, remedies follow this priority order:\n  Priority 1 - Factory Certified Repair: The unit is repaired at a Geek Squad Service Center using OEM certified components\n (turnaround: 7 to 14 business days).\n Priority 2 - Rapid Unit Replacement: If repair is deemed economically unfeasible or parts are discontinued, Best Buy\n provides a comparable new or certified refurbished replacement unit.",
@@ -709,13 +709,13 @@
       "bestbuy_customer_resolution_and_goodwill_guidelines.pdf"
     ],
     "answer": "The free battery replacement under Geek Squad Protection is only available if the device’s maximum battery capacity falls **below 80 % of its original capacity within the first 12 months of ownership** (under normal charging cycles).",
-    "word_f1": 0.31818,
-    "cosine": 0.47363
+    "word_f1": 0.49057,
+    "cosine": 0.88539
   },
   {
     "query_id": "Q032",
     "question": "Under a standard manufacturer warranty, within what timeframe must battery degradation occur to be covered?",
-    "reference": "Only within the first 12 months.",
+    "reference": "The manufacturer warranty covers battery defects only if battery health falls below 80% within the first 12 months.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "battery fails to hold at least 80% of its original factory charge capacity during the plan term.\n Standard Manufacturer Warranty Battery Rule: Manufacturer warranties cover battery defects only within the first 12\n months if health drops below 80%. Battery aging after 12 months without GSP is deemed normal wear and tear.\nSection 3: Repair, Replace, or Reimburse Hierarchy\nWhen a hardware failure or defect is verified by Geek Squad precinct technicians, remedies follow this priority order:\n  Priority 1 - Factory Certified Repair: The unit is repaired at a Geek Squad Service Center using OEM certified components\n (turnaround: 7 to 14 business days).\n Priority 2 - Rapid Unit Replacement: If repair is deemed economically unfeasible or parts are discontinued, Best Buy\n provides a comparable new or certified refurbished replacement unit.",
@@ -732,13 +732,13 @@
       "bestbuy_geek_squad_protection_warranty_policy.pdf"
     ],
     "answer": "Under a standard manufacturer warranty, battery degradation must occur within the first **12 months** of ownership to be covered.",
-    "word_f1": 0.4,
-    "cosine": 0.21548
+    "word_f1": 0.45714,
+    "cosine": 0.78197
   },
   {
     "query_id": "Q033",
     "question": "What is the priority order of remedy when a hardware failure is verified under Geek Squad terms?",
-    "reference": "1st Certified Repair -> 2nd Rapid Replacement -> 3rd Store Credit / Full Reimbursement.",
+    "reference": "For verified hardware failure, Geek Squad prioritizes factory-certified repair, then rapid replacement, then store credit for the full purchase price plus applicable taxes if no equivalent model exists.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "battery fails to hold at least 80% of its original factory charge capacity during the plan term.\n Standard Manufacturer Warranty Battery Rule: Manufacturer warranties cover battery defects only within the first 12\n months if health drops below 80%. Battery aging after 12 months without GSP is deemed normal wear and tear.\nSection 3: Repair, Replace, or Reimburse Hierarchy\nWhen a hardware failure or defect is verified by Geek Squad precinct technicians, remedies follow this priority order:\n  Priority 1 - Factory Certified Repair: The unit is repaired at a Geek Squad Service Center using OEM certified components\n (turnaround: 7 to 14 business days).\n Priority 2 - Rapid Unit Replacement: If repair is deemed economically unfeasible or parts are discontinued, Best Buy\n provides a comparable new or certified refurbished replacement unit.",
@@ -755,13 +755,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "The hierarchy is:\n\n1. **Priority 1 – Factory Certified Repair**  \n   The unit is repaired at a Geek Squad Service Center using OEM‑certified components (turnaround 7–14 business days).\n\n2. **Priority 2 – Rapid Unit Replacement**  \n   If repair is not feasible or parts are discontinued, Best Buy provides a comparable new or certified‑refurbished replacement unit.",
-    "word_f1": 0.15686,
-    "cosine": 0.53088
+    "word_f1": 0.26866,
+    "cosine": 0.75658
   },
   {
     "query_id": "Q034",
     "question": "What priority is assigned to claims alleging disrespectful or rude store staff conduct?",
-    "reference": "Tier-1 Urgent Escalation.",
+    "reference": "Best Buy assigns Tier-1 Urgent Escalation to complaints of rude or unprofessional conduct by store staff or Geek Squad agents.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "NovaRetail Global Corporation — Internal Operations & Customer Service\nCustomer Service Conduct & Dispute Escalation (Doc\nRef: POL-ESC-2026-V1)\nStaff Professionalism, Goodwill Compensation Thresholds, and Disputed Facts Verification\nArticle 1: Employee Professionalism and Respect Standards\nNovaRetail is committed to exceptional customer care. All personnel (in retail stores, phone lines, and online chat) are\nbound by the Corporate Code of Conduct.\n  All interactions must be courteous, transparent, and empathetic.\n  Customer claims alleging rudeness, unprofessionalism, or discriminatory remarks by staff are categorized as Critical\n Priority.\n Such claims are forwarded to the Store Operations Manager and HR within 24 hours. The customer must be contacted\n directly by a manager within 48 business hours.\nArticle 2: Commercial Goodwill Gestures (Vouchers & Compensation)",
@@ -778,13 +778,13 @@
       "1000_real_company_policies.json"
     ],
     "answer": "**NovaRetail Global Corporation** – Claims alleging rudeness, unprofessionalism, or discriminatory remarks by staff are categorized as **Critical Priority**.  \n\n**Best Buy** – Claims alleging rude, dismissive, or unprofessional conduct by store employees or Geek Squad agents are designated as **Tier‑1 Urgent Escalation**.",
-    "word_f1": 0.21622,
-    "cosine": 0.50458
+    "word_f1": 0.60377,
+    "cosine": 0.813
   },
   {
     "query_id": "Q035",
     "question": "How quickly must a Store General Manager contact a customer following a conduct complaint?",
-    "reference": "Within 48 business hours.",
+    "reference": "The Best Buy Store General Manager or Customer Relations Lead must contact the customer within 48 business hours of a conduct complaint.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "BEST BUY CO., INC. — Official Customer Service & Store Policy\nCustomer Resolution, Conduct & Goodwill Guidelines\nDocument Reference: BBY-POL-CSR-2026  |  Effective Date: January 2026\nSection 1: Customer Care Standards & Conduct Complaints\nBest Buy aims to provide unmatched customer care across in-store precincts, phone channels, and live chat.\n  Customers reporting rude, dismissive, or unprofessional conduct by Best Buy store employees or Geek Squad agents are\n designated Tier-1 Urgent Escalation.\n The incident is dispatched to the Store General Manager (GM) within 24 hours, and the GM or Customer Relations Lead must\n contact the client within 48 business hours.\nSection 2: Discretionary Goodwill Concessions (Gift Cards & Vouchers)\nTo resolve legitimate customer inconveniences, service delays, or minor logistics hiccups, support representatives have\nauthorized financial discretion:",
@@ -801,13 +801,13 @@
       "1000_real_company_policies.json"
     ],
     "answer": "The Store General Manager must contact the customer within **48 business hours** of the conduct complaint.",
-    "word_f1": 0.44444,
-    "cosine": 0.42467
+    "word_f1": 0.82353,
+    "cosine": 0.80601
   },
   {
     "query_id": "Q036",
     "question": "What goodwill concession can a Tier-1 representative offer for a delivery delay exceeding 3 business days?",
-    "reference": "Full refund of shipping charges plus a $10 Best Buy E-Gift Card.",
+    "reference": "For a carrier delay exceeding 3 business days, a Best Buy Tier-1 agent may refund all shipping charges and offer a $10 Best Buy e-gift card.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "directly by a manager within 48 business hours.\nArticle 2: Commercial Goodwill Gestures (Vouchers & Compensation)\nCustomer service representatives possess discretionary authority to award goodwill compensations for verified service\nbreakdowns, delivery delays, or minor disputes.\n2.1 Tier 1 Representative Authority\n  Minor Delivery Delays (> 3 days late): Free standard shipping refund plus a $10 NovaRetail Shopping Voucher.\n  Customer Inconvenience / Minor Dispute: Discretionary voucher up to a maximum of $20 without managerial\n pre-approval.\n2.2 Tier 2 / Supervisor Authority\n  Substantial Service Failures / Major Delay (> 7 days): Vouchers from $25 to $75, or a 10% discount coupon\n applicable on subsequent purchases.\n Any monetary compensation or voucher exceeding $75 requires written sign-off from the Customer Experience\n Director.",
@@ -824,13 +824,13 @@
       "bestbuy_shipping_delivery_damaged_items_policy.pdf"
     ],
     "answer": "A Tier‑1 representative can issue a **free refund of the shipping charges plus a $10 goodwill voucher** (e.g., a $10 NovaRetail Shopping Voucher).",
-    "word_f1": 0.48485,
-    "cosine": 0.58101
+    "word_f1": 0.36364,
+    "cosine": 0.61594
   },
   {
     "query_id": "Q037",
     "question": "What is the maximum discretionary gift card amount a Tier-1 agent can provide without supervisor approval?",
-    "reference": "Up to $20.",
+    "reference": "A Best Buy Tier-1 agent may offer a discretionary gift card of up to $20 without supervisor approval for customer inconvenience.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "authorized financial discretion:\n2.1 Tier-1 Support Agent Authority\n  Carrier Delivery Delay (> 3 business days late): Full refund of shipping charges plus a $10 Best Buy E-Gift Card.\n  Customer Inconvenience / Store Service Friction: Discretionary Best Buy Gift Card up to $20 without supervisor sign-off.\n \n2.2 Tier-2 / Supervisor Authority\n  Major Service Breakdown (> 7 days delay or repeated failed repair): E-Gift Cards from $25 up to $75, or a 10%\n promotional discount on the next purchase.\n Compensation exceeding $75 requires written approval from the District Customer Experience Manager.\n \nSection 3: Fact-Checking & Fraud Prevention Guidelines\nRepresentatives must verify all customer statements against internal Order Management, Carrier Tracking, and Geek Squad\nRepair databases:",
@@ -847,13 +847,13 @@
       "1000_real_company_policies.json"
     ],
     "answer": "$20.",
-    "word_f1": 0.5,
-    "cosine": 0.74948
+    "word_f1": 0.09091,
+    "cosine": 0.23223
   },
   {
     "query_id": "Q038",
     "question": "What compensation range can a Tier-2 supervisor authorize for major service failures?",
-    "reference": "From $25 up to $75, or a 10% promotional discount.",
+    "reference": "For a major service breakdown, a Best Buy Tier-2 supervisor may authorize a $25 to $75 e-gift card or a 10% discount on the next purchase.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "directly by a manager within 48 business hours.\nArticle 2: Commercial Goodwill Gestures (Vouchers & Compensation)\nCustomer service representatives possess discretionary authority to award goodwill compensations for verified service\nbreakdowns, delivery delays, or minor disputes.\n2.1 Tier 1 Representative Authority\n  Minor Delivery Delays (> 3 days late): Free standard shipping refund plus a $10 NovaRetail Shopping Voucher.\n  Customer Inconvenience / Minor Dispute: Discretionary voucher up to a maximum of $20 without managerial\n pre-approval.\n2.2 Tier 2 / Supervisor Authority\n  Substantial Service Failures / Major Delay (> 7 days): Vouchers from $25 to $75, or a 10% discount coupon\n applicable on subsequent purchases.\n Any monetary compensation or voucher exceeding $75 requires written sign-off from the Customer Experience\n Director.",
@@ -870,13 +870,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "A Tier‑2 supervisor can authorize goodwill compensation ranging from **$25 to $75** for major service failures.",
-    "word_f1": 0.37037,
-    "cosine": 0.2762
+    "word_f1": 0.52381,
+    "cosine": 0.5825
   },
   {
     "query_id": "Q039",
     "question": "What approval is required if monetary compensation exceeds $75?",
-    "reference": "Written approval from the District Customer Experience Manager.",
+    "reference": "Best Buy requires written approval from the District Customer Experience Manager for monetary compensation above $75.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Any monetary compensation or voucher exceeding $75 requires written sign-off from the Customer Experience\n Director.\nArticle 3: Disputed Facts and Fraud Prevention Protocol\nCustomer claims must be cross-referenced against technical and logistics logs before issuing refunds or replacement\nmerchandise.\n  Fact Discrepancy Flag: If a customer's assertion conflicts with verifiable system facts (e.g. customer asserts item\n arrived yesterday, but delivery occurred 25 days ago; customer asserts package was unsealed, but carrier photo\nproves intact handover), the agent must NOT issue immediate approval.\n The case must be tagged as 'Discrepancy - Human Specialist Review Required'.\n  The agent must politely request documentation (photos, receipts, serial numbers) to substantiate the customer's\n version before taking further action.",
@@ -894,12 +894,12 @@
     ],
     "answer": "I don't know.",
     "word_f1": 0.0,
-    "cosine": 0.19352
+    "cosine": 0.07813
   },
   {
     "query_id": "Q040",
     "question": "What action should an agent take if a customer's statement contradicts carrier logistics records?",
-    "reference": "Do not approve immediately; tag as Discrepancy - Human Specialist Review Required.",
+    "reference": "A Best Buy agent must withhold immediate approval when the customer's account contradicts carrier records.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Any monetary compensation or voucher exceeding $75 requires written sign-off from the Customer Experience\n Director.\nArticle 3: Disputed Facts and Fraud Prevention Protocol\nCustomer claims must be cross-referenced against technical and logistics logs before issuing refunds or replacement\nmerchandise.\n  Fact Discrepancy Flag: If a customer's assertion conflicts with verifiable system facts (e.g. customer asserts item\n arrived yesterday, but delivery occurred 25 days ago; customer asserts package was unsealed, but carrier photo\nproves intact handover), the agent must NOT issue immediate approval.\n The case must be tagged as 'Discrepancy - Human Specialist Review Required'.\n  The agent must politely request documentation (photos, receipts, serial numbers) to substantiate the customer's\n version before taking further action.",
@@ -916,13 +916,13 @@
       "bestbuy_shipping_delivery_damaged_items_policy.pdf"
     ],
     "answer": "If a customer’s claim conflicts with the carrier’s logistics records, the agent must:\n\n1. **Do not approve the claim immediately.**  \n2. **Tag the ticket as “Discrepancy – Human Specialist Review Required.”**  \n3. **Politely inform the customer of the system records and request supporting documentation** (e.g., photos, receipts, serial numbers) to verify their version before any further action is taken.",
-    "word_f1": 0.34921,
-    "cosine": 0.39692
+    "word_f1": 0.23529,
+    "cosine": 0.5454
   },
   {
     "query_id": "Q041",
     "question": "How should an agent communicate with a customer when system discrepancies are identified?",
-    "reference": "Do not accuse the customer; inform them neutrally and request verification documents.",
+    "reference": "When records conflict with the customer's account, a Best Buy agent should flag the case for specialist review, explain the records neutrally and request additional verification without accusing the customer.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       " Any monetary compensation or voucher exceeding $75 requires written sign-off from the Customer Experience\n Director.\nArticle 3: Disputed Facts and Fraud Prevention Protocol\nCustomer claims must be cross-referenced against technical and logistics logs before issuing refunds or replacement\nmerchandise.\n  Fact Discrepancy Flag: If a customer's assertion conflicts with verifiable system facts (e.g. customer asserts item\n arrived yesterday, but delivery occurred 25 days ago; customer asserts package was unsealed, but carrier photo\nproves intact handover), the agent must NOT issue immediate approval.\n The case must be tagged as 'Discrepancy - Human Specialist Review Required'.\n  The agent must politely request documentation (photos, receipts, serial numbers) to substantiate the customer's\n version before taking further action.",
@@ -939,13 +939,13 @@
       "novaretail_conduct_disputes_escalation.pdf"
     ],
     "answer": "When a discrepancy between the customer’s claim and the system records is detected, the agent should:\n\n1. **Tag the ticket** as **“Discrepancy – Human Specialist Review Required.”**  \n2. **Communicate neutrally** – state the system facts without implying the customer is lying.  \n3. **Politely request supporting evidence** (e.g., photos, receipts, serial numbers, or any other documentation that can confirm the customer’s version).  \n4. **Explain the next steps** – that the case will be reviewed by a specialist and that no immediate approval or refund will be issued until the evidence is verified.  \n\nIn short, the agent should inform the customer of the system findings objectively, ask for additional verification, and defer the decision to a human specialist.",
-    "word_f1": 0.15385,
-    "cosine": 0.54624
+    "word_f1": 0.3619,
+    "cosine": 0.56228
   },
   {
     "query_id": "Q042",
     "question": "Under the Lenovo Limited Warranty, what is Lenovo's primary responsibility when a defect occurs?",
-    "reference": "To provide warranty service for defects in materials or workmanship under normal use.",
+    "reference": "Under the Lenovo Limited Warranty, Lenovo provides warranty service for defects in materials or workmanship in hardware used normally during the warranty period.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "L505-0010-02 Lenovo Limited Warranty  08/2011         Page 3 of 5 \n \n \nLenovo warrants that each hardware product that you purchase is free from defects in materials and workmanship under normal use and \nconditions during the warranty period. If the product fails due to a covered defect during the warranty period, Lenovo will provide you a \nremedy under this Limited Warranty.  The warranty period for the product starts on the original date of purchase specified on your sales \nreceipt or invoice unless Lenovo informs you otherwise in writing.  The warranty period and type of warranty service that apply to your \nproduct are set forth below in Part 3 - Warranty Service Information. \n \nTHE BENEFITS GIVEN BY THIS WARRANTY ARE IN ADDITION TO YOUR RIGHTS AND REMEDIES AT LAW, INCLUDING THOSE \nUNDER THE AUSTRALIAN CONSUMER LAW. \n \nThe following replaces the same section in Part 1:",
@@ -962,13 +962,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "Lenovo’s primary responsibility is to remedy the defect by repairing the product or, if that isn’t possible, replacing it (or, as a last resort, refunding the purchase price).",
-    "word_f1": 0.1,
-    "cosine": 0.28716
+    "word_f1": 0.13333,
+    "cosine": 0.63908
   },
   {
     "query_id": "Q043",
     "question": "Under what condition will Lenovo provide a refund under its limited hardware warranty?",
-    "reference": "Only if the Service Provider determines that it is unable to either repair or replace the product.",
+    "reference": "If the service provider determines it cannot repair or replace the product, Lenovo's limited warranty allows the customer to return it to Lenovo or the place of purchase for a refund of the purchase price.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "L505-0010-02 Lenovo Limited Warranty  08/2011         Page 3 of 5 \n \n \nLenovo warrants that each hardware product that you purchase is free from defects in materials and workmanship under normal use and \nconditions during the warranty period. If the product fails due to a covered defect during the warranty period, Lenovo will provide you a \nremedy under this Limited Warranty.  The warranty period for the product starts on the original date of purchase specified on your sales \nreceipt or invoice unless Lenovo informs you otherwise in writing.  The warranty period and type of warranty service that apply to your \nproduct are set forth below in Part 3 - Warranty Service Information. \n \nTHE BENEFITS GIVEN BY THIS WARRANTY ARE IN ADDITION TO YOUR RIGHTS AND REMEDIES AT LAW, INCLUDING THOSE \nUNDER THE AUSTRALIAN CONSUMER LAW. \n \nThe following replaces the same section in Part 1:",
@@ -985,13 +985,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "Lenovo will offer a refund only if the service provider determines that it is **unable to repair or replace** the product. In that case the sole remedy under the limited warranty is to return the product to the place of purchase or to Lenovo for a refund of the purchase price.",
-    "word_f1": 0.61224,
-    "cosine": 0.4718
+    "word_f1": 0.74576,
+    "cosine": 0.92604
   },
   {
     "query_id": "Q044",
     "question": "What parts become the property of Lenovo during a warranty replacement?",
-    "reference": "The replaced product or part becomes Lenovo's property.",
+    "reference": "Under Lenovo's warranty, the original product or part removed during replacement becomes Lenovo's property.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "UNDER THE AUSTRALIAN CONSUMER LAW. \n \nThe following replaces the same section in Part 1: \nReplacement Products and Parts:   \nWhen warranty service involves the replacement of a product or part, the replaced product or part becomes Lenovo’s property and the \nreplacement product or part becomes your property. Only unaltered Lenovo products and parts are eligible for replacement. The \nreplacement product or part provided by Lenovo may not be new, but it will be in good working order and at least functionally  equivalent to \nthe original product or part.  The replacement product or part shall be warranted for the balance of the period remaining on the original \nproduct.  Products and parts presented for repair may be replaced by refurbished products or parts of the same type rather than being",
@@ -1008,13 +1008,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "The original product or part that is being replaced becomes Lenovo’s property.",
-    "word_f1": 0.81818,
-    "cosine": 0.96918
+    "word_f1": 0.66667,
+    "cosine": 0.90097
   },
   {
     "query_id": "Q045",
     "question": "Are replacement parts provided by Lenovo brand new or functionally equivalent?",
-    "reference": "They may not be new, but must be in good working order and at least functionally equivalent.",
+    "reference": "Lenovo replacement parts may be used, but they must be in good working order and at least functionally equivalent to the original parts.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "UNDER THE AUSTRALIAN CONSUMER LAW. \n \nThe following replaces the same section in Part 1: \nReplacement Products and Parts:   \nWhen warranty service involves the replacement of a product or part, the replaced product or part becomes Lenovo’s property and the \nreplacement product or part becomes your property. Only unaltered Lenovo products and parts are eligible for replacement. The \nreplacement product or part provided by Lenovo may not be new, but it will be in good working order and at least functionally  equivalent to \nthe original product or part.  The replacement product or part shall be warranted for the balance of the period remaining on the original \nproduct.  Products and parts presented for repair may be replaced by refurbished products or parts of the same type rather than being",
@@ -1031,13 +1031,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "Replacement parts supplied by Lenovo are **not required to be brand‑new**. They are provided in good working order and are **at least functionally equivalent** to the original product or part.",
-    "word_f1": 0.59091,
-    "cosine": 0.39765
+    "word_f1": 0.69388,
+    "cosine": 0.73194
   },
   {
     "query_id": "Q046",
     "question": "Does the Lenovo warranty cover uninterrupted or error-free operation of software?",
-    "reference": "No, uninterrupted or error-free operation is excluded.",
+    "reference": "The Lenovo Limited Warranty excludes software programs and does not guarantee uninterrupted or error-free operation.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "available at www.lenovo.com/.   \n \nWhat this Warranty Does not Cover \nThis warranty does not cover the following:   \n• uninterrupted or error-free operation of a product  \n• loss of, or damage to, your data by a product  \n• any software programs, whether provided with the product or installed subsequently \n• failure or damage resulting from misuse, abuse, accident, modification, unsuitable  physical or operating environment, natural disasters, \npower surges, improper maintenance, or use not in accordance with product information materials \n• damage caused by a non-authorized service provider \n• failure of, or damage caused by, any third party products, including those that Lenovo may provide or integrate into the Lenovo product \nat your request \n• any technical or other support, such as assistance with “how-to” questions and those regarding product set-up and installation",
@@ -1054,13 +1054,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "No. The Lenovo warranty explicitly states that it does not cover uninterrupted or error‑free operation of a product or any software programs.",
-    "word_f1": 0.4,
-    "cosine": 0.57449
+    "word_f1": 0.63158,
+    "cosine": 0.85594
   },
   {
     "query_id": "Q047",
     "question": "Are failures resulting from unauthorized modifications or non-Lenovo parts covered by Lenovo?",
-    "reference": "No, damage caused by third-party products or unauthorized changes is excluded.",
+    "reference": "Lenovo excludes failures or damage caused by modifications or third-party products from its limited warranty.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "available at www.lenovo.com/.   \n \nWhat this Warranty Does not Cover \nThis warranty does not cover the following:   \n• uninterrupted or error-free operation of a product  \n• loss of, or damage to, your data by a product  \n• any software programs, whether provided with the product or installed subsequently \n• failure or damage resulting from misuse, abuse, accident, modification, unsuitable  physical or operating environment, natural disasters, \npower surges, improper maintenance, or use not in accordance with product information materials \n• damage caused by a non-authorized service provider \n• failure of, or damage caused by, any third party products, including those that Lenovo may provide or integrate into the Lenovo product \nat your request \n• any technical or other support, such as assistance with “how-to” questions and those regarding product set-up and installation",
@@ -1077,13 +1077,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "No.  The warranty explicitly excludes failures caused by unauthorized modifications or by using non‑Lenovo parts or third‑party products.",
-    "word_f1": 0.53333,
-    "cosine": 0.55885
+    "word_f1": 0.66667,
+    "cosine": 0.80784
   },
   {
     "query_id": "Q048",
     "question": "What is a Customer Replaceable Unit (CRU) in the Lenovo warranty procedure?",
-    "reference": "A component shipped directly to the customer for self-installation.",
+    "reference": "A Lenovo Customer Replaceable Unit (CRU) is a replacement part that the service provider ships at its own expense for the customer to install.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "Product Type  Country or Region  of \nPurchase Warranty Period Type of Warranty Service  \n    \n    \n    \n \nIf required, the Service Provider will provide repair or exchange service depending on the type of warranty service specified for your product \nand the available service. Scheduling of service will depend upon the time of your call, parts availability, and other factors.  \n \nTypes of Warranty Service \n1. Customer Replaceable Unit (“CRU”) Service \nUnder CRU Service, the Service Provider will ship CRUs to you at its cost for installation by you.  CRU information and replacement \ninstructions are shipped with your product and are available from Lenovo at any time upon request.  CRUs that are easily installed by you \nare called “Self -service CRUs”. “Optional-service CRUs “are CRUs that may require some technical skill and tools.   Installation of Self -",
@@ -1100,13 +1100,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "A Customer Replaceable Unit (CRU) is a part that Lenovo can ship to you at its cost so you can install it yourself. Under CRU service, Lenovo provides the replacement part and instructions (often called “Self‑service CRUs” if they’re easy to install, or “Optional‑service CRUs” if they require more skill). You are responsible for installing the CRU, and if a defective CRU must be returned, Lenovo supplies return instructions and a prepaid shipping label.",
-    "word_f1": 0.19048,
-    "cosine": 0.40684
+    "word_f1": 0.45946,
+    "cosine": 0.94784
   },
   {
     "query_id": "Q049",
     "question": "Who is responsible for packaging when shipping a machine for Lenovo depot warranty service?",
-    "reference": "The customer is responsible for packing it in the provided shipping container.",
+    "reference": "For Lenovo depot service, the customer must disconnect the product and pack it in the shipping container provided.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "L505-0010-02 Lenovo Limited Warranty  08/2011         Page 5 of 5 \n \n \nUnder Customer Two-Way Mail-In Service, your product will be repaired or exchanged after you deliver it to a designated service center at \nyour risk and expense.  After the product has been repaired or exchanged, it will be made available to you for return shipping at your risk \nand expense.  If you fail to arrange return shipment, the Service Provider may dispose of the product as it sees fit, with no liability to you. \n \n7. Product Exchange Service \nUnder Product Exchange Service, Lenovo will ship a replacement product to your location.  You are responsible for its install ation and \nverification of its operation.  The replacement product becomes your property in exchange for the failed product, which becomes the",
@@ -1123,13 +1123,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "The customer is responsible for packaging the failed product. You must pack it in the shipping carton that you received with the replacement product and return it to Lenovo.",
-    "word_f1": 0.47059,
-    "cosine": 0.38857
+    "word_f1": 0.5641,
+    "cosine": 0.66716
   },
   {
     "query_id": "Q050",
     "question": "Does Lenovo assume liability for loss or corruption of confidential customer data during repair?",
-    "reference": "No, loss or damage to data is excluded from warranty liability.",
+    "reference": "Under the Lenovo Limited Warranty, Lenovo disclaims responsibility for the loss or disclosure of confidential data during warranty service and excludes damage to data by a product.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "• products or parts with an altered identification label or from which the identification label has been removed   \n \nLimitation of Liability \nLenovo is responsible for loss or damage to your product only while it is in the Service Provider's possession or in transit,  if the Service \nProvider is responsible for the transportation. \nNeither Lenovo nor the Service Provider is responsible for loss or disclosure of any data, including confidential information, proprietary \ninformation, or personal information, contained in a product.  \nUNDER NO CIRCUMSTANCES, AND NOTWITHSTANDING THE FAILURE OF ESS ENTIAL PURPOSE OF ANY REMEDY SET FORTH \nHEREIN, SHALL LENOVO, ITS AFFILIATES, SUPPLIERS, RESELLERS, OR SERVICE PROVIDERS BE LIABLE FOR ANY OF THE \nFOLLOWING EVEN IF IN FORMED OF THEIR POSS IBILITY AND REGARDLESS OF WH ETHER THE CLAIM IS B ASED IN",
@@ -1146,13 +1146,13 @@
       "real_lenovo_warranty.pdf"
     ],
     "answer": "No. Lenovo expressly states that it is not responsible for loss or disclosure of any data—including confidential customer data—while the product is in service.",
-    "word_f1": 0.28571,
-    "cosine": 0.59825
+    "word_f1": 0.46809,
+    "cosine": 0.76845
   },
   {
     "query_id": "Q051",
     "question": "Can standard customers return an opened LG Smart TV within 15 days for a full refund?",
-    "reference": "Yes, TVs are covered under the standard 15 calendar day return period.",
+    "reference": "A standard Best Buy customer can return an eligible opened LG smart TV within 15 calendar days of verified delivery or pickup. A full refund depends on conditions such as returning all original accessories.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "NovaRetail Global Corporation — Internal Operations & Customer Service\nReturn & Refund Policy (Doc Ref: POL-RET-2026-V3)\nOfficial Guidelines for Returns, Restocking Fees, Hygiene Exceptions, and Reversals\nArticle 1: Scope and Return Windows\nNovaRetail offers customers a right of withdrawal and return under strict eligibility timelines calculated from the verified\ncarrier delivery timestamp or store purchase receipt date.\n1.1 Standard Return Timeframes\n  Unopened Products: Eligible for a full refund or exchange within 30 calendar days from the confirmed delivery date,\n provided the manufacturer packaging and factory security seals remain completely intact.\n Opened Products (Tested/Inspected): Eligible for return within 14 calendar days from the confirmed delivery date.\n The product must show zero signs of physical damage, heavy wear, or user misuse.",
@@ -1169,13 +1169,13 @@
       "novaretail_return_refund_policy.pdf"
     ],
     "answer": "No.  \nAccording to Best Buy’s policy, standard (non‑Plus/Total) customers may return opened consumer‑electronics items—including TVs—only within **14 calendar days** from the verified delivery or pickup date. A 15‑day window is outside the allowed period, so a full‑refund return would be declined.",
-    "word_f1": 0.27586,
-    "cosine": 0.7101
+    "word_f1": 0.40506,
+    "cosine": 0.75815
   },
   {
     "query_id": "Q052",
     "question": "What is the return period for an opened Nintendo Switch if purchased by a My Best Buy Plus member?",
-    "reference": "60 calendar days.",
+    "reference": "An active My Best Buy Plus member has 60 calendar days to return an opened Nintendo Switch if it qualifies as a standard product purchase.",
     "model": "openai/gpt-oss-20b",
     "contexts": [
       "on almost all standard product purchases.\n Activatable Devices: Cellular phones, cellular tablets, smartwatches with cellular connectivity, and mobile hotspots have a\n strict 14-calendar-day return window for all customers (including Plus and Total members).\nOfficial Best Buy Rule Note: The return period begins on the day the carrier marks the parcel as delivered, not on the order\ncheckout date.\nSection 2: Restocking Fees and Deductions\nTo prevent excessive open-box depreciation on high-value hardware, Best Buy applies restocking fees upon return of opened\nitems:\n  Activatable Cellular Devices: A fixed $45 restocking fee applies to returns or exchanges of unlocked and carrier-activated\n cell phones, smartwatches, and cellular tablets.\n High-End Imaging & Aerial Equipment: A 15% restocking fee applies to opened DSLR cameras, mirrorless camera",
@@ -1193,6 +1193,6 @@
     ],
     "answer": "I don't know.",
     "word_f1": 0.0,
-    "cosine": 0.15475
+    "cosine": 0.12336
   }
 ]

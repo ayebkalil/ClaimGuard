@@ -1,5 +1,6 @@
 """Run the TP 05 generation prompt against the same questions as retrieval."""
 
+import argparse
 import json
 import re
 import sys
@@ -17,19 +18,40 @@ from src.retriever import get_retriever
 RESULTS = BENCHMARK_DIR / "generation_results.json"
 
 
-def score_answer(answer, reference):
+def score_answer(answer, reference, model):
     """Unordered word-set F1 and cosine similarity to the reference answer."""
     predicted = set(re.findall(r"\w+", answer.lower()))
     expected = set(re.findall(r"\w+", reference.lower()))
     f1 = 2 * len(predicted & expected) / max(1, len(predicted) + len(expected))
-    model = get_retriever().vector_store.embeddings
     a, b = model.embed_documents([answer, reference])
     cosine = dot(a, b) / (norm(a) * norm(b))
     return {"word_f1": round(f1, 5), "cosine": round(float(cosine), 5)}
 
 
+def rescore_saved(questions):
+    """A reference edit must not change retrieval, model output or the prompt."""
+    from langchain_huggingface import HuggingFaceEmbeddings
+    from src.config import DENSE_EMBEDDING_MODEL
+
+    model = HuggingFaceEmbeddings(model_name=DENSE_EMBEDDING_MODEL)
+    rows = json.loads(RESULTS.read_text(encoding="utf-8"))
+    for row, q in zip(rows, questions.itertuples(), strict=True):
+        if row["query_id"] != q.query_id or row["question"] != q.question:
+            raise ValueError(f"Saved generation does not match {q.query_id}")
+        row.update(reference=q.answer, **score_answer(row["answer"], q.answer, model))
+    tmp = RESULTS.with_suffix(".tmp")
+    tmp.write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(RESULTS)
+    print(pd.DataFrame(rows)[["word_f1", "cosine"]].mean())
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rescore", action="store_true", help="Score the saved answers against revised references")
+    args = parser.parse_args()
     questions = pd.read_json(BENCHMARK_DIR / "questions.jsonl", lines=True)
+    if args.rescore:
+        return rescore_saved(questions)
     retriever = get_retriever()
     saved = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else []
     previous = {row["query_id"]: row for row in saved}
@@ -42,13 +64,13 @@ def main():
                        model=GROQ_MODEL_NAME, contexts=contexts,
                        sources=[doc.metadata["source_file"] for doc in docs])
             cached = previous.get(q.query_id, {})
-            if all(cached.get(key) == value for key, value in row.items()):
+            if all(cached.get(key) == value for key, value in row.items() if key != "reference"):
                 answer = cached["answer"]
             else:
                 answer = generate(q.question, contexts)
             if not answer.strip():
                 raise ValueError(f"Empty generation for {q.query_id}")
-            row.update(answer=answer, **score_answer(answer, q.answer))
+            row.update(answer=answer, **score_answer(answer, q.answer, retriever.vector_store.embeddings))
             rows.append(row)
             # Checkpoint each answer in case Groq reaches a rate limit.
             previous[q.query_id] = row

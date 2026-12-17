@@ -1,0 +1,3 @@
+query_id,question,answer,reference,context_precision,context_recall,faithfulness,answer_relevancy,factual_correctness
+Q001,What is the standard return window for consumer electronics at Best Buy?,The standard return window for consumer electronics at Best Buy is **15 calendar days** from the verified delivery or pickup date.,15 calendar days from the delivery or pickup date.,0.9999999999,1.0,1.0,0.9999999999999113,0.0
+Q002,How long do My Best Buy Total members have to return purchases?,My Best Buy Total members have a 60‑calendar‑day return window on almost all standard product purchases.,60 calendar days.,0.9999999999,1.0,1.0,0.7562139589517042,0.0
