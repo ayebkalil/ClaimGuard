@@ -618,10 +618,16 @@ elif active_view == "RAG evaluation":
         if (folder / "generation_results.json").exists():
             rows = pd.read_json(folder / "generation_results.json")
             a, b, c = st.columns(3)
-            a.metric("Generated answers", len(rows))
+            a.metric("Evaluated outputs", len(rows))
             b.metric("Mean word-set F1", f"{rows.word_f1.mean():.3f}")
             c.metric("Mean cosine similarity", f"{rows.cosine.mean():.3f}")
-            st.caption("F1 measures shared words. Cosine similarity compares answer embeddings with the reference.")
+            st.caption("F1 measures shared words. Cosine similarity compares answer embeddings with the reference. Neither measures factual accuracy.")
+            baseline = folder / "baseline" / "generation_results.json"
+            if baseline.exists():
+                original = pd.read_json(baseline)
+                frozen = ["query_id", "question", "answer", "model", "contexts", "sources"]
+                if rows[frozen].equals(original[frozen]):
+                    st.caption(f"Same outputs, earlier references · F1 {original.word_f1.mean():.4f} · Cosine {original.cosine.mean():.4f}")
             selected = st.selectbox("Question", rows.index, format_func=lambda i: rows.loc[i, "question"])
             row = rows.loc[selected]
             st.markdown("**Generated answer**")
@@ -636,8 +642,29 @@ elif active_view == "RAG evaluation":
             st.info("Run python evaluation/05_evaluate_generation.py to generate answers.")
         if (folder / "ragas_results.csv").exists():
             scores = pd.read_csv(folder / "ragas_results.csv")
-            st.subheader(f"Ragas judge sample · {len(scores)} questions")
-            st.dataframe(scores.drop(columns=["question", "answer", "reference"]), hide_index=True)
+            metrics = ["context_precision", "context_recall", "faithfulness", "answer_relevancy", "factual_correctness"]
+            completed = scores[metrics].notna().all(axis=1).sum()
+            st.subheader(f"Ragas · {completed} of {len(scores)} questions complete")
+            st.caption("Each mean uses the available scores for that metric. Missing scores are excluded. Refresh to see new results.")
+            summary = scores[metrics].agg(["mean", "count"]).T
+            summary["failed"] = [scores[m + "_error"].count() if m + "_error" in scores else 0 for m in metrics]
+            summary["pending"] = len(scores) - summary["count"] - summary["failed"]
+            summary["count"] = summary["count"].astype(int)
+            summary["pending"] = summary["pending"].astype(int)
+            summary.index = summary.index.str.replace("_", " ").str.capitalize()
+            st.dataframe(summary.round(4), width="stretch")
+            review = scores[(scores.faithfulness == 1) & (scores.factual_correctness < 1)]
+            if not review.empty:
+                with st.expander(f"Fully supported answers with a lower reference score ({len(review)})"):
+                    st.caption("The judge found support in the passages but only partial or no agreement with the reference. Check both texts before deciding whether the answer is wrong.")
+                    for item in review.itertuples():
+                        st.markdown(f"**{item.query_id} · {item.question}**")
+                        st.caption(f"Factual correctness {item.factual_correctness:.2f}")
+                        st.write(item.answer)
+                        st.caption(f"Reference · {item.reference}")
+            with st.expander("Scores and errors by question"):
+                errors = [c for c in scores if c.endswith("_error")]
+                st.dataframe(scores[["query_id", *metrics, *errors]], hide_index=True, width="stretch")
 
 
     with tab_eval1:

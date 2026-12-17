@@ -30,7 +30,7 @@ The app uses the configured Qdrant server when reachable. Embedded Qdrant locks 
 2. Try **Policy search** with “What is the standard return window for consumer electronics at Best Buy?” Select **Generate an answer with Groq** to use the TP 05 prompt. Check the source files and pages.
 3. Edit the draft in **Customer response**, approve it for review, and reopen the case from the sidebar. The downloaded dossier records the initial analysis. The text download includes your edits.
 4. Use **Complaint explorer** to filter tickets and send one to the workspace. **Dispute analytics** calculates ticket counts and priority shares from the same data. The carrier chart and expanded operational metrics use sample figures.
-5. Open **RAG evaluation** to compare retrieval methods, inspect generated answers and review the Ragas sample. Open the notebook in Jupyter from the project root. It includes the same tests and a demonstration of the separate MCP server.
+5. Open **RAG evaluation** to compare retrieval methods, inspect generated answers and review Ragas coverage, means and errors. Open the notebook in Jupyter from the project root. It includes the same tests and a demonstration of the separate MCP server.
 
 ## Reproduce the evaluations
 
@@ -38,7 +38,7 @@ The app uses the configured Qdrant server when reachable. Embedded Qdrant locks 
 python evaluation/02_build_qrels.py
 python evaluation/03_evaluate_retrieval.py
 python evaluation/05_evaluate_generation.py
-python evaluation/06_ragas.py --limit 2
+python evaluation/06_ragas.py --limit 52
 python test_all_systems.py
 ```
 
@@ -46,7 +46,17 @@ Run `python evaluation/01_generate_benchmark.py` to restore the 52 measured ques
 
 Rebuild the reference IDs after changing the index. The bundled scores describe the original 1,105-chunk snapshot. It contains an older edition of the company catalog with different IDs. A rebuilt collection can yield different rankings.
 
-Step 05 resumes from `generation_results.json` for identical questions, references, models and contexts. Step 06 follows the TP’s two-question sample. Use `--limit 52` for a larger run. Both steps use Groq quota. The optional embedding experiment in `04_fine_tune_embedding.py` has its own small evaluation corpus.
+The [baseline](evaluation/baseline/) preserves the original questions, references, generations, scores and two-question Ragas sample. The [technical report](RAPPORT.md) compares both reference sets. Step 05 reuses answers when the question, model, sources and contexts match. For reference edits only, use the following commands to keep retrieval and generation fixed.
+
+```powershell
+python evaluation/01_generate_benchmark.py
+python evaluation/05_evaluate_generation.py --rescore
+python evaluation/06_ragas.py --limit 52
+```
+
+Step 06 uses the TP 05 judge and five metrics. It saves each score in [ragas_results.csv](evaluation/ragas_results.csv). The [summary](evaluation/ragas_summary.csv) reports the mean of available scores, count, failures and pending questions per metric. Only rows with all five scores are complete. The original two-question comparison uses Q001 and Q002 only.
+
+Groq quota can make a full run take several days. Run one copy at a time from the project root. After an interruption, repeat step 06 to skip saved scores for unchanged inputs and retry missing scores. Use `--limit 2` for the TP sample. The optional embedding experiment in `04_fine_tune_embedding.py` has its own small evaluation corpus.
 
 ## Where the professor’s TPs are used
 

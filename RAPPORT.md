@@ -49,18 +49,47 @@ Le reclassement hybride améliore le MRR de 0,0724 et le rappel à cinq de 2,88 
 
 Les 52 questions passent par la fonction `generate` du TP 05, avec les paramètres de la recherche interactive. Le modèle reçoit uniquement la question et les passages. Les références interviennent dans la notation après génération. Les 52 sorties comprennent 48 réponses et quatre abstentions, Q013, Q030, Q039 et Q052.
 
-| Indicateur sur les 52 sorties | Moyenne | Interprétation |
-|---|---:|---|
-| F1 des mots distincts | 0,3570 | Deux fois le nombre de mots communs divisé par la somme des tailles des deux ensembles, après passage en minuscules. |
-| Similarité cosinus | 0,5241 | Proximité entre les vecteurs MiniLM de la réponse et de la référence. |
+Nous avons conservé les [références et résultats initiaux](evaluation/baseline/) puis réécrit les 52 réponses de référence à partir des documents cités. Chaque réponse précise le contexte utile, par exemple le commerçant, le type de contrat, le délai et les conditions applicables. Les questions, les passages de référence, les documents retrouvés et les réponses de GPT-OSS-20B sont identiques dans les deux séries. Aucun nouveau tirage du modèle n’intervient dans cette comparaison.
 
-Une formulation plus longue peut réduire le F1 même si la durée annoncée est exacte. La similarité cosinus peut rapprocher des phrases contenant des montants différents. Ces deux scores ne suffisent donc pas à établir l’exactitude factuelle.
+| Moyenne sur 52 sorties | Références initiales | Références révisées |
+|---|---:|---:|
+| F1 des mots distincts | 0,3570 | 0,4625 |
+| Similarité cosinus MiniLM | 0,5241 | 0,6657 |
 
-**Exemple Q039.** La question porte sur l’autorisation exigée au-delà de 75 dollars. Le contexte contient une règle de Best Buy exigeant l’accord écrit du responsable régional de l’expérience client. Le modèle répond « I don't know ». Une règle NovaRetail figure également dans les passages. Cet exemple justifie une vérification de l’enseigne et de la source avant toute décision.
+Le F1 compare les ensembles de mots après passage en minuscules. La similarité cosinus compare les représentations vectorielles. La hausse mesure la sensibilité des scores à la rédaction des références. Elle ne démontre aucune amélioration du modèle. La révision intervient après examen des deux premiers cas. Un lot indépendant reste nécessaire pour valider la généralisation.
 
-### Échantillon Ragas du TP
+### Comparaison Ragas sur les deux questions initiales
 
-Le juge GPT-OSS-120B a évalué les deux premières questions, comme dans la démonstration du TP 05. La précision du contexte, le rappel du contexte et la fidélité atteignent chacun 1,000. La pertinence moyenne des réponses vaut 0,878. Le score d’exactitude factuelle vaut 0,000. Les deux réponses reprennent pourtant les délais de référence de 15 et 60 jours et ajoutent des précisions. Le désaccord avec le juge demande une revue humaine. Deux exemples sur les retours ne permettent pas de généraliser aux autres thèmes.
+Les cinq métriques du TP 05 utilisent le même juge GPT-OSS-120B. La fidélité vérifie les affirmations par rapport aux passages retrouvés. L’exactitude factuelle compare les affirmations de la réponse à celles de la référence, dans les deux sens. Une référence très courte peut omettre les conditions nécessaires pour reconnaître une réponse exacte.
+
+| Moyenne sur Q001 et Q002 uniquement | Avant | Après |
+|---|---:|---:|
+| Précision du contexte | 1,000 | 1,000 |
+| Rappel du contexte | 1,000 | 1,000 |
+| Fidélité | 1,000 | 1,000 |
+| Pertinence de la réponse | 0,878 | 0,878 |
+| Exactitude factuelle | 0,000 | 0,835 |
+
+Pour Q001, la référence identifie désormais Best Buy, le produit concerné et le point de départ du délai de 15 jours. Le score d’exactitude passe de 0 à 1. Pour Q002, le juge accepte le délai de 60 jours, mais relève que la réponse omet la condition d’adhésion active. Le score passe de 0 à 0,67. Cette condition figure dans le document et reste dans la référence.
+
+### Suivi des 52 questions
+
+Le [bilan Ragas](evaluation/ragas_summary.csv) indique pour chaque métrique le nombre de scores obtenus, la moyenne, les échecs et les calculs en attente. Une valeur absente est exclue de la moyenne. Les moyennes restent provisoires jusqu’à la fin des calculs. Les quatre abstentions restent dans le jeu de test. Les appels identiques peuvent être servis par le cache du TP.
+
+### Vérification des réponses dans les documents
+
+Q003 illustre une limite du juge sur les nouvelles références. La réponse et la référence indiquent toutes deux 14 jours. La réponse précise le départ du délai à la livraison, tandis que la référence précise les clients concernés. Le juge accepte les affirmations au regard des passages (fidélité de 1), puis rejette les formulations dans les deux sens lors de la comparaison avec la référence (exactitude factuelle de 0). La politique de retour confirme le délai et le point de départ pour un colis livré. Nous conservons ce score et documentons le désaccord.
+
+| Question | Observation | Conséquence |
+|---|---|---|
+| Q009 | La réponse rejette le retour en cas d’accessoire essentiel manquant. Best Buy prévoit une retenue correspondant à la valeur de remplacement. | Identifier l’enseigne avant d’appliquer une règle. |
+| Q027 | Le modèle exige un numéro de rapport de police sans citer le seuil de 300 dollars de la règle Best Buy. | Vérifier les seuils et les exceptions. |
+| Q031 | Le modèle limite la garantie batterie Geek Squad à 12 mois. Le document applique la règle des 80 % pendant la durée du contrat. | Distinguer le contrat de protection de la garantie constructeur. |
+| Q033 | Le modèle cite la réparation puis le remplacement. Il omet le troisième recours, un avoir si aucun modèle équivalent n’est disponible. | Vérifier la liste complète des recours. |
+| Q039 | Le document Best Buy exige une autorisation écrite du responsable régional au-delà de 75 dollars. Le modèle répond « I don't know » malgré la présence du passage. | Distinguer une abstention d’un échec de recherche. |
+| Q051 | La réponse attribue à Best Buy le délai de 14 jours de NovaRetail. Le document Best Buy prévoit 15 jours pour un téléviseur éligible. | La présence du bon passage ne garantit pas la sélection de la bonne règle. |
+
+Ces exemples décrivent des erreurs de contenu et des omissions dans les sorties enregistrées. Ils ne constituent pas une mesure de précision humaine sur l’ensemble du jeu.
 
 Les résultats portent sur les questions documentaires. Les brouillons clients, les décisions d’escalade et l’évaluation du risque nécessitent des annotations métier distinctes. L’expérience facultative de fine-tuning utilise les passages de référence comme corpus et se lit séparément.
 

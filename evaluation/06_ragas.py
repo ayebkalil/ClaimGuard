@@ -1,7 +1,9 @@
 """TP 05 Ragas judge. Reuse saved generations to avoid repeating model calls."""
 import argparse
 import asyncio
+import hashlib
 import json
+import math
 import os
 from pathlib import Path
 
@@ -11,7 +13,7 @@ from dotenv import load_dotenv
 HERE = Path(__file__).resolve().parent
 load_dotenv(HERE.parent / ".env")
 
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, DefaultAsyncHttpxClient
 from ragas.cache import DiskCacheBackend
 from ragas.embeddings import HuggingFaceEmbeddings as RagasEmbeddings
 from ragas.llms import llm_factory
@@ -23,7 +25,20 @@ from ragas.metrics.collections import (
     Faithfulness,
 )
 
+
+async def wait_for_quota(response):
+    # The SDK retries short delays. Daily quota refills can take longer than a minute.
+    if response.status_code == 429:
+        delay = response.headers.get("retry-after", "")
+        seconds = float(delay) if delay.replace(".", "", 1).isdigit() else 60
+        if seconds > 60:
+            await response.aread()
+            print(f"Groq quota reached. Waiting {seconds:.0f} seconds.", flush=True)
+            await asyncio.sleep(seconds + 1)
+
+
 client = AsyncOpenAI(
+    http_client=DefaultAsyncHttpxClient(event_hooks={"response": [wait_for_quota]}),
     api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1",
     max_retries=3,
@@ -43,44 +58,84 @@ context_precision = ContextPrecision(llm=judge)
 context_recall = ContextRecall(llm=judge)
 factual_correctness = FactualCorrectness(llm=judge)
 
-async def main(limit):
-    rows = []
-    results = json.loads((HERE / "generation_results.json").read_text(encoding="utf-8"))
-    for q in pd.DataFrame(results).head(limit).itertuples():
-        contexts = q.contexts
-        answer = q.answer
-        row = {"query_id": q.query_id, "question": q.question, "answer": answer, "reference": q.reference}
-        try:
-            row["context_precision"] = (await context_precision.ascore(user_input=q.question, reference=q.reference, retrieved_contexts=contexts)).value
-        except Exception as exc:
-            print(q.query_id, "context_precision", type(exc).__name__, flush=True)
-        try:
-            row["context_recall"] = (await context_recall.ascore(user_input=q.question, retrieved_contexts=contexts, reference=q.reference)).value
-        except Exception as exc:
-            print(q.query_id, "context_recall", type(exc).__name__, flush=True)
-        try:
-            row["faithfulness"] = (await faithfulness.ascore(user_input=q.question, response=answer, retrieved_contexts=contexts)).value
-        except Exception as exc:
-            print(q.query_id, "faithfulness", type(exc).__name__, flush=True)
-        try:
-            row["answer_relevancy"] = (await answer_relevancy.ascore(user_input=q.question, response=answer)).value
-        except Exception as exc:
-            print(q.query_id, "answer_relevancy", type(exc).__name__, flush=True)
-        try:
-            row["factual_correctness"] = (await factual_correctness.ascore(response=answer, reference=q.reference)).value
-        except Exception as exc:
-            print(q.query_id, "factual_correctness", type(exc).__name__, flush=True)
-        rows.append(row)
-        print(q.query_id, list(row)[4:], flush=True)
-        pd.DataFrame(rows).to_csv(HERE / "ragas_results.csv", index=False)
 
-    results = pd.DataFrame(rows)
-    metrics = ["context_precision", "context_recall", "faithfulness", "answer_relevancy", "factual_correctness"]
-    print(results.reindex(columns=metrics).agg(["count", "mean"]).T)
-    await client.close()
+METRICS = ["context_precision", "context_recall", "faithfulness", "answer_relevancy", "factual_correctness"]
+OUTPUT = HERE / "ragas_results.csv"
+
+
+def evaluations(q):
+    # Same TP 05 metrics and inputs. Build each coroutine only when its turn comes.
+    return {
+        "context_precision": lambda: context_precision.ascore(user_input=q["question"], reference=q["reference"], retrieved_contexts=q["contexts"]),
+        "context_recall": lambda: context_recall.ascore(user_input=q["question"], retrieved_contexts=q["contexts"], reference=q["reference"]),
+        "faithfulness": lambda: faithfulness.ascore(user_input=q["question"], response=q["answer"], retrieved_contexts=q["contexts"]),
+        "answer_relevancy": lambda: answer_relevancy.ascore(user_input=q["question"], response=q["answer"]),
+        "factual_correctness": lambda: factual_correctness.ascore(response=q["answer"], reference=q["reference"]),
+    }
+
+
+async def main(limit):
+    results = json.loads((HERE / "generation_results.json").read_text(encoding="utf-8"))
+    previous = {}
+    if OUTPUT.exists():
+        previous = pd.read_csv(OUTPUT, keep_default_na=False, float_precision="round_trip").set_index("query_id").to_dict("index")
+
+    rows = []
+    for q in results:
+        row = {k: q[k] for k in ("query_id", "question", "answer", "reference")}
+        # Invalidate old scores if the question, answer, reference or retrieved passages change.
+        row["input_hash"] = hashlib.sha256(json.dumps([row, q["contexts"]], sort_keys=True).encode()).hexdigest()
+        old = previous.get(q["query_id"], {})
+        if old.get("input_hash") == row["input_hash"]:
+            row.update({k: v for k, v in old.items() if v != ""})
+        rows.append(row)
+
+    def save():
+        tmp = OUTPUT.with_suffix(".tmp")
+        df = pd.DataFrame(rows)
+        for key in METRICS:
+            if key not in df:
+                df[key] = None
+        df.to_csv(tmp, index=False)
+        tmp.replace(OUTPUT)
+
+        # A pending or failed metric is not a zero. Each mean has its own denominator.
+        scores = df[METRICS].apply(pd.to_numeric)
+        summary = scores.agg(["count", "mean"]).T
+        summary["count"] = summary["count"].astype(int)
+        summary["failed"] = [df[key + "_error"].count() if key + "_error" in df else 0 for key in METRICS]
+        summary["pending"] = len(rows) - summary["count"] - summary["failed"]
+        summary.to_csv(HERE / "ragas_summary.csv", index_label="metric", float_format="%.6f")
+
+    save()
+    try:
+        for q, row in zip(results[:limit], rows):
+            for name, score in evaluations(q).items():
+                if row.get(name, "") != "":
+                    continue
+                try:
+                    value = float((await score()).value)
+                    if not math.isfinite(value):
+                        raise ValueError("Non-finite score")
+                    row[name] = value
+                    row.pop(name + "_error", None)
+                    print(q["query_id"], name, round(value, 4), flush=True)
+                except Exception as exc:
+                    row[name + "_error"] = type(exc).__name__
+                    print(q["query_id"], name, type(exc).__name__, flush=True)
+                save()
+            print(q["query_id"], [round(float(row[k]), 3) if row.get(k, "") != "" else None for k in METRICS], flush=True)
+    finally:
+        await client.close()
+        scores = pd.read_csv(OUTPUT)[METRICS].head(limit)
+        print(scores.agg(["count", "mean"]).T)
+        print("Missing scores", scores.isna().sum().to_dict())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--limit", type=int, default=2, help="TP 05 uses two questions to limit Groq calls")
-    asyncio.run(main(parser.parse_args().limit))
+    parser.add_argument("--limit", type=int, default=52, help="Number of questions to evaluate. Use 2 for the TP sample.")
+    args = parser.parse_args()
+    if args.limit < 1:
+        parser.error("Choose a positive limit.")
+    asyncio.run(main(args.limit))
