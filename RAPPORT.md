@@ -11,15 +11,15 @@ Le prototype associe une interface Streamlit, des outils LangChain, un serveur M
 
 ## Données et traitement documentaire
 
-Le poste de démonstration contient 1 000 réclamations et 100 commandes. Les identifiants sont comparés en entier. En l’absence de commande ou de date exploitable, l’application demande un justificatif et laisse le score et le montant en attente. Le dépôt inclut quatre tickets fictifs et trois commandes pour reproduire ces deux situations sans partager les coordonnées du fichier local.
+Le poste de démonstration contient 1 000 réclamations et 100 commandes. Les identifiants sont comparés en entier. En l’absence de commande ou de date exploitable, l’application demande un justificatif et laisse le score et le montant en attente. Le mode de démonstration utilise 100 tickets fictifs et 99 commandes. Le ticket TCK-4 permet de vérifier le traitement d’une commande introuvable.
 
-Les mesures reposent sur un instantané de 1 105 extraits, dont 105 issus de dix PDF et 1 000 clauses du catalogue. Les identifiants du catalogue de cet instantané diffèrent de ceux du fichier JSON actuel. Une nouvelle indexation peut donc modifier les classements. Les PDF de NovaRetail, Best Buy et Lenovo couvrent notamment les retours, les litiges de livraison et la garantie. La présence de plusieurs enseignes peut faire apparaître des règles contradictoires.
+Les mesures reposent sur un instantané de 1 105 extraits, dont 105 issus de dix PDF et 1 000 clauses du catalogue. La collection novaretail_policies_ft contient les vecteurs du modèle ajusté. La collection d’origine reste séparée. Les PDF de NovaRetail, Best Buy et Lenovo couvrent notamment les retours, les litiges de livraison et la garantie. La présence de plusieurs enseignes peut faire apparaître des règles contradictoires.
 
 Le chargement reprend le TP 04. PyPDFLoader conserve la page. Le découpage utilise 900 caractères avec un chevauchement de 120. Les métadonnées comprennent le fichier, la page et l’empreinte SHA-256. Les clauses du catalogue utilisent leur numéro de ligne comme repère. Les exports PDF de ces mêmes clauses restent consultables dans la bibliothèque locale. Un second chargement de test a conservé les 1 105 extraits.
 
 ## Recherche, génération et outils
 
-La recherche hybride associe MiniLM (`all-MiniLM-L6-v2`) et BM25 dans Qdrant. Le modèle `cross-encoder/ms-marco-MiniLM-L-6-v2` reclasse les candidats. La recherche interactive retient cinq passages parmi quinze candidats. Le dossier en cite trois. Le modèle GPT-OSS-20B, appelé via ChatGroq à température nulle, reçoit la question et les cinq passages. Le prompt du TP 05 lui demande de répondre à partir du contexte ou de signaler son incertitude.
+La recherche hybride associe MiniLM ajusté et BM25 dans Qdrant. Nous avons entraîné `all-MiniLM-L6-v2` sur 20 paires question-passage pendant trois époques avec MultipleNegativesRankingLoss. Le même modèle encode les passages et les requêtes. Le modèle `cross-encoder/ms-marco-MiniLM-L-6-v2` reclasse les candidats. La recherche interactive retient cinq passages parmi quinze candidats. Le dossier en cite trois. Le modèle GPT-OSS-20B, appelé via ChatGroq à température nulle, reçoit la question et les cinq passages. Le prompt du TP 05 lui demande de répondre à partir du contexte ou de signaler son incertitude.
 
 L’option de revue de réclamation reprend la boucle du TP 03. L’assistant peut demander une nouvelle recherche et reçoit le résultat grâce au champ `tool_call_id`. La limite par défaut est de cinq tours. Les données de commande restent dans les vérifications locales. Le texte saisi et les passages accompagnent les appels Groq activés par l’utilisateur.
 
@@ -36,18 +36,18 @@ Le benchmark du TP compare six configurations sur vingt candidats. Chaque score 
 
 | Recherche | Précision@5 | Rappel@5 | MRR@10 |
 |---|---:|---:|---:|
-| Dense | 18,85 % | 77,24 % | 0,6293 |
+| Dense | 19,23 % | 79,17 % | 0,6151 |
 | Dense avec reclassement | 21,54 % | 86,86 % | 0,7877 |
 | BM25 | 23,08 % | 94,55 % | 0,7724 |
 | BM25 avec reclassement | 23,08 % | 93,59 % | 0,8136 |
-| Hybride | 22,31 % | 90,71 % | 0,7409 |
+| Hybride | 22,31 % | 91,67 % | 0,7521 |
 | Hybride avec reclassement | 23,08 % | 93,59 % | 0,8133 |
 
-Le reclassement hybride améliore le MRR de 0,0724 et le rappel à cinq de 2,88 points. BM25 seul obtient le meilleur rappel à cinq. BM25 avec reclassement arrive en tête pour le MRR, avec un écart de 0,0003 sur la version hybride reclassée. Le jeu de 52 questions reste trop petit pour conclure à une supériorité générale.
+Avec MiniLM ajusté, le reclassement hybride améliore le MRR de 0,0612 et le rappel à cinq de 1,92 point. Après reclassement, le MRR et le rappel à cinq restent identiques à ceux du précédent benchmark hybride. BM25 seul obtient le meilleur rappel à cinq. BM25 avec reclassement arrive en tête pour le MRR, avec un écart de 0,0003 sur la version hybride reclassée. Le jeu de 52 questions reste trop petit pour conclure à une supériorité générale.
 
 ## Évaluation de la génération
 
-Les 52 questions passent par la fonction `generate` du TP 05, avec les paramètres de la recherche interactive. Le modèle reçoit uniquement la question et les passages. Les références interviennent dans la notation après génération. Les 52 sorties comprennent 48 réponses et quatre abstentions, Q013, Q030, Q039 et Q052.
+Les résultats de génération et de Ragas concernent le précédent index MiniLM de base. Les 52 questions passent par la fonction `generate` du TP 05, avec les paramètres de la recherche interactive. Le modèle reçoit uniquement la question et les passages. Les références interviennent dans la notation après génération. Les 52 sorties comprennent 48 réponses et quatre abstentions, Q013, Q030, Q039 et Q052.
 
 Nous avons conservé les [références et résultats initiaux](evaluation/baseline/) puis réécrit les 52 réponses de référence à partir des documents cités. Chaque réponse précise le contexte utile, par exemple le commerçant, le type de contrat, le délai et les conditions applicables. Les questions, les passages de référence, les documents retrouvés et les réponses de GPT-OSS-20B sont identiques dans les deux séries. Aucun nouveau tirage du modèle n’intervient dans cette comparaison.
 
@@ -91,7 +91,7 @@ Q003 illustre une limite du juge sur les nouvelles références. La réponse et 
 
 Ces exemples décrivent des erreurs de contenu et des omissions dans les sorties enregistrées. Ils ne constituent pas une mesure de précision humaine sur l’ensemble du jeu.
 
-Les résultats portent sur les questions documentaires. Les brouillons clients, les décisions d’escalade et l’évaluation du risque nécessitent des annotations métier distinctes. L’expérience facultative de fine-tuning utilise les passages de référence comme corpus et se lit séparément.
+Les résultats portent sur les questions documentaires. Les brouillons clients, les décisions d’escalade et l’évaluation du risque nécessitent des annotations métier distinctes. L’expérience de fine-tuning sur 50 passages de référence se lit séparément. Quatre passages figurent aussi parmi les exemples d’entraînement.
 
 ## Reproduction et soutenance
 

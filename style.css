@@ -50,6 +50,24 @@
 .stMain :is(.stSelectbox [role="group"],[data-testid="stTextInputRootElement"],[data-testid="stTextAreaRootElement"]):focus-within { border-color: var(--green); outline: 1px solid var(--green); }
 .symbol { font: 400 20px/1 "Material Symbols Rounded"; font-feature-settings: "liga"; white-space: nowrap; }
 
+/* Document chat */
+.st-key-policy_chat { max-width: 940px; margin: 0 auto; gap: 1.4rem; }
+.st-key-chat_filters { padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
+.st-key-chat_filters .stToggle { padding-bottom: .55rem; }
+.st-key-chat_examples { gap: .65rem; }
+.st-key-chat_examples .stButton button {
+  justify-content: flex-start; text-align: left; background: white; color: var(--ink);
+  padding: .9rem 1.1rem; border: 1px solid var(--line);
+}
+.st-key-chat_examples .stButton button:hover { border-color: var(--green); color: var(--green); }
+.st-key-chat_examples [data-testid="stIconMaterial"] { color: var(--green); }
+.st-key-policy_chat [data-testid="stChatMessage"] { padding: 1rem; border-radius: 12px; }
+.st-key-policy_chat [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) { background: #e6efe9; }
+.st-key-policy_chat [data-testid="stChatMessageAvatarAssistant"] { background: var(--mint); color: var(--pine); }
+.st-key-policy_chat [data-testid="stChatMessageAvatarUser"] { background: var(--pine); color: white; }
+.st-key-policy_chat .stExpander { margin-top: .45rem; }
+.st-key-policy_chat .stExpander p { overflow-wrap: anywhere; }
+
 /* Navigation */
 .stSidebar { background: var(--pine); color: #f1fff7; scrollbar-color: #45655d var(--pine); }
 .stApp [data-testid="stSidebarHeader"] { position: absolute; right: 0; top: 0; z-index: 2; padding: .5rem; }

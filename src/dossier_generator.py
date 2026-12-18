@@ -23,8 +23,11 @@ from reportlab.platypus import (
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
-DOSSIERS_DIR = ROOT_DIR / "data" / "dossiers"
+from src.config import DATA_DIR, DEMO_MODE
+
+DOSSIERS_DIR = DATA_DIR / "dossiers"
+if DEMO_MODE:
+    DOSSIERS_DIR = DOSSIERS_DIR / "demo"
 DOSSIERS_DIR.mkdir(parents=True, exist_ok=True)
 
 

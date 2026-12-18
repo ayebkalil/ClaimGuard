@@ -11,7 +11,7 @@ from numpy import dot
 from numpy.linalg import norm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.config import BENCHMARK_DIR, GROQ_MODEL_NAME, TOP_N_RERANK
+from src.config import BASE_EMBEDDING_MODEL, BENCHMARK_DIR, GROQ_MODEL_NAME, TOP_N_RERANK
 from src.generation import generate
 from src.retriever import get_retriever
 
@@ -28,12 +28,15 @@ def score_answer(answer, reference, model):
     return {"word_f1": round(f1, 5), "cosine": round(float(cosine), 5)}
 
 
+def scoring_model():
+    """Keep the evaluation metric fixed when changing the retriever."""
+    from langchain_huggingface import HuggingFaceEmbeddings
+    return HuggingFaceEmbeddings(model_name=BASE_EMBEDDING_MODEL)
+
+
 def rescore_saved(questions):
     """A reference edit must not change retrieval, model output or the prompt."""
-    from langchain_huggingface import HuggingFaceEmbeddings
-    from src.config import DENSE_EMBEDDING_MODEL
-
-    model = HuggingFaceEmbeddings(model_name=DENSE_EMBEDDING_MODEL)
+    model = scoring_model()
     rows = json.loads(RESULTS.read_text(encoding="utf-8"))
     for row, q in zip(rows, questions.itertuples(), strict=True):
         if row["query_id"] != q.query_id or row["question"] != q.question:
@@ -52,6 +55,7 @@ def main():
     questions = pd.read_json(BENCHMARK_DIR / "questions.jsonl", lines=True)
     if args.rescore:
         return rescore_saved(questions)
+    model = scoring_model()
     retriever = get_retriever()
     saved = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else []
     previous = {row["query_id"]: row for row in saved}
@@ -70,7 +74,7 @@ def main():
                 answer = generate(q.question, contexts)
             if not answer.strip():
                 raise ValueError(f"Empty generation for {q.query_id}")
-            row.update(answer=answer, **score_answer(answer, q.answer, retriever.vector_store.embeddings))
+            row.update(answer=answer, **score_answer(answer, q.answer, model))
             rows.append(row)
             # Checkpoint each answer in case Groq reaches a rate limit.
             previous[q.query_id] = row

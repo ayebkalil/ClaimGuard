@@ -7,6 +7,7 @@ Modeled after the professor's chat_hybrid.py.
 from typing import List, Dict, Any, Optional
 from langchain_core.documents import Document
 from langchain_qdrant import QdrantVectorStore, RetrievalMode
+from qdrant_client.models import Filter
 
 from src.config import (
     COLLECTION_NAME,
@@ -41,20 +42,27 @@ class ClaimGuardRetriever:
             search_kwargs={"k": self.candidate_k}
         )
 
-    def retrieve(self, query: str, top_n: Optional[int] = None) -> List[Document]:
+    def retrieve(self, query: str, top_n: Optional[int] = None, *,
+                 filters: Optional[Filter] = None) -> List[Document]:
         """
         1. Fetches candidate_k documents using Hybrid search (Dense + BM25).
         2. Reranks using Cross-Encoder.
         3. Returns top_n most relevant documents with metadata & rerank_score.
         """
         retriever = self.base_retriever
+        # Same filtered retriever as the invoice TP, before reranking.
+        if filters is not None:
+            retriever = self.vector_store.as_retriever(
+                search_kwargs={"k": self.candidate_k, "filter": filters}
+            )
         candidate_docs = retriever.invoke(query)
         reranked_docs = rerank_documents(query, candidate_docs, top_n=top_n or self.top_n)
         return reranked_docs
 
-    def search_with_citations(self, query: str, top_n: Optional[int] = None) -> Dict[str, Any]:
+    def search_with_citations(self, query: str, top_n: Optional[int] = None, *,
+                              filters: Optional[Filter] = None) -> Dict[str, Any]:
         """Returns structured citations suitable for tool outputs and display."""
-        docs = self.retrieve(query, top_n=top_n)
+        docs = self.retrieve(query, top_n=top_n, filters=filters)
         formatted_passages = []
         citations = []
 

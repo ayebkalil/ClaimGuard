@@ -26,6 +26,7 @@ from src.config import (
     QDRANT_URL,
     QDRANT_STORAGE_DIR,
     DENSE_EMBEDDING_MODEL,
+    FINE_TUNED_DIR,
     SPARSE_EMBEDDING_MODEL,
 )
 
@@ -49,7 +50,9 @@ def is_server_reachable(url: str) -> bool:
 
 
 def get_embedding_models():
-    """Loads Dense (all-MiniLM-L6-v2) and Sparse (Qdrant BM25) embedding models."""
+    """Use the same local fine-tuned MiniLM for documents and queries."""
+    if not (FINE_TUNED_DIR / "model.safetensors").is_file():
+        raise FileNotFoundError("Train MiniLM with python evaluation/04_fine_tune_embedding.py, then run python -m src.ingestion.")
     print(f"Loading Dense Embedding model ({DENSE_EMBEDDING_MODEL})...")
     dense_embeddings = HuggingFaceEmbeddings(model_name=DENSE_EMBEDDING_MODEL)
 
@@ -74,7 +77,7 @@ def indexed_sources(client, collection_name):
         for point in points:
             meta = point.payload.get("metadata", {})
             key = meta.get("source_file")
-            sources.setdefault(key, {})[point.id] = (meta.get("file_hash"), meta.get("chunk_count"))
+            sources.setdefault(key, {})[point.id] = (meta.get("file_hash"), meta.get("chunk_count"), meta.get("model_hash"))
         if offset is None:
             return sources
 
@@ -113,6 +116,7 @@ def ingest_policies(
             )
 
         sources = indexed_sources(client, collection_name)
+        model_hash = calculate_file_hash(FINE_TUNED_DIR / "model.safetensors")
         splitter = RecursiveCharacterTextSplitter(chunk_size=900, chunk_overlap=120)
         count = 0
         for i, path in enumerate(files, 1):
@@ -120,7 +124,7 @@ def ingest_policies(
                 progress_callback(i, len(files), path.name)
             file_hash = calculate_file_hash(path)
             previous = sources.get(path.name, {})
-            if not force_reindex and set(previous.values()) == {(file_hash, len(previous))}:
+            if not force_reindex and set(previous.values()) == {(file_hash, len(previous), model_hash)}:
                 continue
 
             if path == catalog:
@@ -140,7 +144,8 @@ def ingest_policies(
             if not chunks:
                 continue
             for chunk in chunks:
-                chunk.metadata.update({"file_hash": file_hash, "source_file": path.name, "chunk_count": len(chunks),
+                chunk.metadata.update({"model_hash": model_hash, "embedding_model": FINE_TUNED_DIR.name,
+                                       "file_hash": file_hash, "source_file": path.name, "chunk_count": len(chunks),
                                        "policy_name": path.stem.replace("_", " ").title()})
             # Stable IDs allow retries. Retire old chunks only after a successful upsert.
             ids = [str(uuid5(NAMESPACE_URL, f"{path.name}:{file_hash}:{j}")) for j in range(len(chunks))]

@@ -1,0 +1,86 @@
+{
+  "Dense": {
+    "MRR": 0.6293,
+    "Metrics": {
+      "Precision@1": 0.4615,
+      "Recall@1": 0.391,
+      "Precision@3": 0.2692,
+      "Recall@3": 0.6763,
+      "Precision@5": 0.1885,
+      "Recall@5": 0.7724,
+      "Precision@10": 0.1077,
+      "Recall@10": 0.8782
+    },
+    "Judged Questions": 52
+  },
+  "Dense + Cross-Encoder Reranker": {
+    "MRR": 0.7877,
+    "Metrics": {
+      "Precision@1": 0.6731,
+      "Recall@1": 0.5833,
+      "Precision@3": 0.3462,
+      "Recall@3": 0.8494,
+      "Precision@5": 0.2154,
+      "Recall@5": 0.8686,
+      "Precision@10": 0.1096,
+      "Recall@10": 0.8878
+    },
+    "Judged Questions": 52
+  },
+  "Sparse (BM25)": {
+    "MRR": 0.7724,
+    "Metrics": {
+      "Precision@1": 0.6154,
+      "Recall@1": 0.516,
+      "Precision@3": 0.3526,
+      "Recall@3": 0.859,
+      "Precision@5": 0.2308,
+      "Recall@5": 0.9455,
+      "Precision@10": 0.1173,
+      "Recall@10": 0.9551
+    },
+    "Judged Questions": 52
+  },
+  "Sparse (BM25) + Cross-Encoder Reranker": {
+    "MRR": 0.8136,
+    "Metrics": {
+      "Precision@1": 0.6731,
+      "Recall@1": 0.5833,
+      "Precision@3": 0.3718,
+      "Recall@3": 0.9167,
+      "Precision@5": 0.2308,
+      "Recall@5": 0.9359,
+      "Precision@10": 0.1173,
+      "Recall@10": 0.9551
+    },
+    "Judged Questions": 52
+  },
+  "Hybrid (Dense + BM25)": {
+    "MRR": 0.7409,
+    "Metrics": {
+      "Precision@1": 0.5962,
+      "Recall@1": 0.516,
+      "Precision@3": 0.3333,
+      "Recall@3": 0.8205,
+      "Precision@5": 0.2231,
+      "Recall@5": 0.9071,
+      "Precision@10": 0.1192,
+      "Recall@10": 0.9744
+    },
+    "Judged Questions": 52
+  },
+  "Hybrid + Cross-Encoder Reranker": {
+    "MRR": 0.8133,
+    "Metrics": {
+      "Precision@1": 0.6731,
+      "Recall@1": 0.5833,
+      "Precision@3": 0.3718,
+      "Recall@3": 0.9167,
+      "Precision@5": 0.2308,
+      "Recall@5": 0.9359,
+      "Precision@10": 0.1173,
+      "Recall@10": 0.9551
+    },
+    "Judged Questions": 52
+  }
+}

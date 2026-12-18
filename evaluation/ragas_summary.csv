@@ -1,6 +1,6 @@
 metric,count,mean,failed,pending
-context_precision,5,0.927778,0,47
-context_recall,4,1.000000,0,48
-faithfulness,4,1.000000,0,48
-answer_relevancy,4,0.846946,0,48
-factual_correctness,4,0.667500,0,48
+context_precision,25,0.922889,12,15
+context_recall,37,0.909910,0,15
+faithfulness,26,0.875000,10,16
+answer_relevancy,36,0.756488,0,16
+factual_correctness,25,0.588800,11,16

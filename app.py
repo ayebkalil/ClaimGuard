@@ -182,12 +182,103 @@ def backend_status():
         return "Index unavailable", None
 
 
-def show_sources(sources):
+def show_sources(sources, chat_key=None):
     for c in sources:
         with st.container(border=True):
-            st.markdown(f"**{c['source_file']}**")
+            prefix = f"[{c['rank']}] " if chat_key else ""
+            st.markdown(f"**{prefix}{c['source_file']}**")
             st.caption(f"{c.get('location', 'Page')} {c['page']} · Rank {c['rank']} · Reranker score {c['relevance_score']:.3f}")
             st.text(c["text"])
+            if chat_key and c["source_file"].endswith(".pdf"):
+                path = POLICIES_DIR / Path(c["source_file"]).name
+                if path.is_file():
+                    st.download_button("Download source PDF", path.read_bytes(), path.name, "application/pdf",
+                                       key=f"{chat_key}_{c['rank']}", icon=":material/download:", on_click="ignore")
+
+
+# Keep the professor's invoice chat sessions separate from claim drafts and order data.
+def new_policy_chat():
+    chats = st.session_state.policy_chats
+    chat_id = len(chats) + 1
+    chats[chat_id] = {"title": "New conversation", "messages": [], "company": "All companies"}
+    st.session_state.policy_chat_id = chat_id
+
+
+def policy_chat_view():
+    from src.policy_chat import ALL, PDF_PREFIXES, ask_policy_question
+
+    chat_id = st.session_state.policy_chat_id
+    chat = st.session_state.policy_chats[chat_id]
+    messages = chat["messages"]
+    with st.container(key="policy_chat"):
+        with st.container(horizontal=True, vertical_alignment="center"):
+            with st.container(gap=None):
+                st.title("Policy chatbot")
+                st.caption("Ask about returns, delivery or warranties. Check the original passages below each answer.")
+            st.button("New chat", icon=":material/add:", on_click=new_policy_chat, disabled=not messages)
+
+        companies = [ALL, *PDF_PREFIXES, *sorted({c["company"] for c in load_real_company_policies()})]
+        with st.container(horizontal=True, vertical_alignment="bottom", key="chat_filters"):
+            company = st.selectbox("Search documents from", companies, index=companies.index(chat["company"]),
+                                   key=f"chat_company_{chat_id}", width=320)
+            chat["company"] = company
+            generate = st.toggle("Answer with Groq", value=st.session_state.get("chat_groq", bool(GROQ_API_KEY)),
+                                 disabled=not GROQ_API_KEY, key="chat_groq_toggle",
+                                 help="Sends your question and retrieved excerpts to Groq. A follow-up can include the previous question. Turn off for local search.")
+            st.session_state.chat_groq = generate
+
+        preset_query = None
+        if not messages:
+            st.subheader("Try a question")
+            examples = {
+                "Best Buy": "What is the standard return window for consumer electronics at Best Buy?",
+                "NovaRetail": "What photos does NovaRetail require for a damaged delivery?",
+                "Lenovo": "What does the Lenovo limited warranty exclude?",
+                "Booking": "What types of accommodation does Booking offer?",
+                "Dropbox": "What services do the Dropbox terms cover?",
+                "Electronic Arts": "What does the Electronic Arts agreement say about arbitration?",
+                "Evernote": "What do I agree to when I use Evernote?",
+                "Facebook": "How does Facebook fund its services?",
+                "Garmin": "Which websites are covered by the Garmin terms of use?",
+                "Google": "When do additional terms apply to Google services?",
+            }
+            if company == ALL:
+                questions = [examples[name] for name in PDF_PREFIXES]
+            else:
+                questions = [examples.get(company, f"What do the {company} terms cover?")]
+            with st.container(key="chat_examples"):
+                for question in questions:
+                    if st.button(question, icon=":material/arrow_outward:", width="stretch"):
+                        preset_query = question
+            st.caption("For policy questions only. Keep customer details out of this chat.")
+
+        for i, message in enumerate(messages):
+            with st.chat_message(message["role"]):
+                if message["role"] == "user":
+                    st.caption(message["company"])
+                    st.write(message["content"])
+                else:
+                    st.markdown(message["content"])
+                if message.get("sources"):
+                    with st.expander(f"Retrieved passages ({len(message['sources'])})", expanded=message["show_passages"]):
+                        show_sources(message["sources"], chat_key=f"policy_{chat_id}_{i}")
+
+    question = st.chat_input("Ask a question about the policy documents", key=f"ask_policy_{chat_id}") or preset_query
+    if question and question.strip():
+        question = question.strip()
+        with st.chat_message("user"):
+            st.write(question)
+        with st.spinner("Searching and reranking policy passages…"):
+            try:
+                reply = ask_policy_question(question, messages, company, generate)
+            except Exception as exc:
+                st.error(f"Policy search unavailable ({type(exc).__name__}). Check the Qdrant collection and try again.")
+                return
+        if not messages:
+            chat["title"] = question[:36] + ("…" if len(question) > 36 else "")
+        messages.append({"role": "user", "content": question, "company": company, "generate": generate})
+        messages.append({"role": "assistant", **reply, "show_passages": not generate})
+        st.rerun()
 
 
 def open_case(case_id):
@@ -273,8 +364,13 @@ if "chats" not in st.session_state:
     st.session_state.current_chat = None
     st.session_state.messages = []
 
+if "policy_chats" not in st.session_state:
+    st.session_state.policy_chats = {}
+    new_policy_chat()
+
 views = {
     "Claim workspace": "space_dashboard",
+    "Policy chatbot": "forum",
     "Complaint explorer": "manage_search",
     "Policy library": "library_books",
     "RAG evaluation": "query_stats",
@@ -286,19 +382,28 @@ with st.sidebar:
     active_view = st.radio("Workspace navigation", list(views), key="view", width="stretch", label_visibility="collapsed",
                            format_func=lambda v: f":material/{views[v]}: {v}")
     with st.container(key="history"):
-        st.html(f'<div class="history-title">{icon("history")}Recent cases</div>')
-        if not st.session_state.chats:
+        chatting = active_view == "Policy chatbot"
+        history = st.session_state.policy_chats if chatting else st.session_state.chats
+        st.html(f'<div class="history-title">{icon("history")}Recent {"chats" if chatting else "cases"}</div>')
+        if not history:
             st.caption("Cases you analyze in this session will appear here.")
-        for case_id, case in reversed(st.session_state.chats.items()):
-            st.button(case["title"], key=f"open_{case_id}", on_click=open_case, args=(case_id,),
-                      type="primary" if case_id == st.session_state.current_chat else "secondary",
-                      width="stretch")
+        for case_id, case in reversed(history.items()):
+            if chatting:
+                st.button(case["title"], key=f"chat_{case_id}", on_click=st.session_state.update,
+                          kwargs={"policy_chat_id": case_id}, width="stretch",
+                          type="primary" if case_id == st.session_state.policy_chat_id else "secondary")
+            else:
+                st.button(case["title"], key=f"open_{case_id}", on_click=open_case, args=(case_id,),
+                          type="primary" if case_id == st.session_state.current_chat else "secondary",
+                          width="stretch")
     backend, count = backend_status()
     with st.container(key="index_status"):
         st.html(f'<div class="index-line">{icon("database")}{escape(backend)}</div>')
+        st.caption("Fine-tuned MiniLM + BM25")
         if count is not None:
             st.caption(f"{count:,} indexed chunks · {len(list(POLICIES_DIR.glob('*.pdf'))):,} PDFs")
         with st.expander("Knowledge base"):
+            st.caption(f"Collection · {COLLECTION_NAME}")
             st.caption(f"Policy agent · {GROQ_MODEL_NAME}")
             if st.button("Index policy documents", help="Index new and changed policies. Refresh benchmark references after an index change."):
                 from src.ingestion import ingest_policies
@@ -313,7 +418,10 @@ with st.sidebar:
                     st.error(f"Indexing failed: {exc}")
 
 
-if active_view == "Claim workspace":
+if active_view == "Policy chatbot":
+    policy_chat_view()
+
+elif active_view == "Claim workspace":
     case_id = st.session_state.current_chat
     if case_id is None:
         with st.container(horizontal=True, vertical_alignment="center", key="intro"):
@@ -324,7 +432,7 @@ if active_view == "Claim workspace":
                             key="intake_mode", label_visibility="collapsed", width="content",
                             format_func=lambda m: f":material/{'confirmation_number' if m == 'Existing ticket' else 'edit_note'}: {m}")
         if TICKETS_PATH.name == "demo_tickets.json":
-            st.info("Using the fictional demo tickets.")
+            st.info(f"Using {len(load_real_complaints())} fictional demo tickets.")
         ticket_id = None
         complaint = order_id = customer = ""
         if mode == "Existing ticket":
@@ -614,6 +722,7 @@ elif active_view == "RAG evaluation":
     tab_eval1, tab_generation, tab_eval2 = st.tabs(["Retrieval", "Generation", "Embedding fine-tuning"])
 
     with tab_generation:
+        st.caption("Saved generation and Ragas results use the original retrieval snapshot. Run a live search to see the fine-tuned model in action.")
         folder = DATA_DIR.parent / "evaluation"
         if (folder / "generation_results.json").exists():
             rows = pd.read_json(folder / "generation_results.json")
@@ -679,7 +788,7 @@ elif active_view == "RAG evaluation":
             col_k3.metric("Recall@3", f"{reranked['Metrics']['Recall@3']:.1%}")
             col_k4.metric("Precision@1", f"{reranked['Metrics']['Precision@1']:.1%}")
             if "Judged Questions" in reranked:
-                st.caption(f"Hybrid search with reranking · {reranked['Judged Questions']} questions with reference passages. "
+                st.caption(f"Fine-tuned MiniLM + BM25 with reranking · {reranked['Judged Questions']} questions with reference passages. "
                            "MRR measures how early the first match appears. Recall and precision measure which passages were retrieved.")
 
         st.divider()
@@ -762,7 +871,7 @@ elif active_view == "RAG evaluation":
                 st.markdown(f"- **Domain Pairs:** `{ft_report.get('training_pairs')}`")
                 st.markdown(f"- **Saved Model Weights:** `fine_tuning/claimguard_domain_embeddings/`")
 
-            st.info(f"**Conclusion:** {ft_report.get('conclusion', '')}")
+            st.info("ClaimGuard uses the fine-tuned MiniLM for indexing and live searches. This experiment used 50 reference passages. The Retrieval tab evaluates the full collection.")
         else:
             st.info("Run `python evaluation/04_fine_tune_embedding.py` to generate fine-tuning report.")
 

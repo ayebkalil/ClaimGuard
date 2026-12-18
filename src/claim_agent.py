@@ -4,9 +4,8 @@ import re
 from typing import Any, Dict, Optional
 
 from langchain_core.messages import SystemMessage, HumanMessage, ToolMessage
-from langchain_groq import ChatGroq
-
-from src.config import GROQ_API_KEY, GROQ_MODEL_NAME
+from src.config import GROQ_API_KEY
+from src.groq_client import groq_chat
 from src.tools import find_order, lookup_order, check_warranty_coverage, search_company_policy, evaluate_eligibility
 from src.risk_engine import calculate_claim_risk
 from src.dossier_generator import generate_claim_dossier_pdf
@@ -25,7 +24,7 @@ SYSTEM_PROMPT = SystemMessage(
 
 def get_llm():
     if GROQ_API_KEY:
-        return ChatGroq(model=GROQ_MODEL_NAME, temperature=0)
+        return groq_chat()
 
 
 def execute_tool(call: dict) -> str:

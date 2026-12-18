@@ -4,15 +4,16 @@ import asyncio
 import hashlib
 import json
 import math
-import os
+import sys
 from pathlib import Path
 
 import pandas as pd
-from dotenv import load_dotenv
 
 HERE = Path(__file__).resolve().parent
-load_dotenv(HERE.parent / ".env")
+sys.path.insert(0, str(HERE.parent))
 
+from src.config import GROQ_API_KEY
+from src.groq_client import GroqFallback
 from openai import AsyncOpenAI, DefaultAsyncHttpxClient
 from ragas.cache import DiskCacheBackend
 from ragas.embeddings import HuggingFaceEmbeddings as RagasEmbeddings
@@ -26,9 +27,12 @@ from ragas.metrics.collections import (
 )
 
 
+auth = GroqFallback()
+
+
 async def wait_for_quota(response):
     # The SDK retries short delays. Daily quota refills can take longer than a minute.
-    if response.status_code == 429:
+    if response.status_code == 429 and not auth.can_switch(response.request):
         delay = response.headers.get("retry-after", "")
         seconds = float(delay) if delay.replace(".", "", 1).isdigit() else 60
         if seconds > 60:
@@ -38,8 +42,8 @@ async def wait_for_quota(response):
 
 
 client = AsyncOpenAI(
-    http_client=DefaultAsyncHttpxClient(event_hooks={"response": [wait_for_quota]}),
-    api_key=os.getenv("GROQ_API_KEY"),
+    http_client=DefaultAsyncHttpxClient(auth=auth, event_hooks={"response": [wait_for_quota]}),
+    api_key=GROQ_API_KEY,
     base_url="https://api.groq.com/openai/v1",
     max_retries=3,
 )

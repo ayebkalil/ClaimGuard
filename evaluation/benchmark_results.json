@@ -1,15 +1,15 @@
 {
   "Dense": {
-    "MRR": 0.6293,
+    "MRR": 0.6151,
     "Metrics": {
-      "Precision@1": 0.4615,
-      "Recall@1": 0.391,
-      "Precision@3": 0.2692,
-      "Recall@3": 0.6763,
-      "Precision@5": 0.1885,
-      "Recall@5": 0.7724,
-      "Precision@10": 0.1077,
-      "Recall@10": 0.8782
+      "Precision@1": 0.4423,
+      "Recall@1": 0.3622,
+      "Precision@3": 0.2756,
+      "Recall@3": 0.6955,
+      "Precision@5": 0.1923,
+      "Recall@5": 0.7917,
+      "Precision@10": 0.1058,
+      "Recall@10": 0.859
     },
     "Judged Questions": 52
   },
@@ -56,14 +56,14 @@
     "Judged Questions": 52
   },
   "Hybrid (Dense + BM25)": {
-    "MRR": 0.7409,
+    "MRR": 0.7521,
     "Metrics": {
-      "Precision@1": 0.5962,
-      "Recall@1": 0.516,
-      "Precision@3": 0.3333,
-      "Recall@3": 0.8205,
+      "Precision@1": 0.6154,
+      "Recall@1": 0.5256,
+      "Precision@3": 0.3462,
+      "Recall@3": 0.859,
       "Precision@5": 0.2231,
-      "Recall@5": 0.9071,
+      "Recall@5": 0.9167,
       "Precision@10": 0.1192,
       "Recall@10": 0.9744
     },

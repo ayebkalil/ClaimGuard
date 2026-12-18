@@ -24,9 +24,9 @@ from torch.utils.data import DataLoader
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from src.config import DENSE_EMBEDDING_MODEL
+from src.config import BASE_EMBEDDING_MODEL, FINE_TUNED_DIR
 
-OUTPUT_MODEL_DIR = ROOT_DIR / "fine_tuning" / "claimguard_domain_embeddings"
+OUTPUT_MODEL_DIR = FINE_TUNED_DIR
 OUTPUT_MODEL_DIR.parent.mkdir(parents=True, exist_ok=True)
 
 
@@ -142,8 +142,8 @@ def run_experiment():
     print(f"Unique evaluation corpus passages: {len(corpus_passages)}")
 
     # 2. Baseline Model Evaluation (Pre-trained all-MiniLM-L6-v2)
-    print(f"\n[Step 1/3] Evaluating Pre-Trained Baseline ({DENSE_EMBEDDING_MODEL})...")
-    baseline_model = SentenceTransformer(DENSE_EMBEDDING_MODEL)
+    print(f"\n[Step 1/3] Evaluating Pre-Trained Baseline ({BASE_EMBEDDING_MODEL})...")
+    baseline_model = SentenceTransformer(BASE_EMBEDDING_MODEL)
     baseline_metrics = evaluate_embedding_model(baseline_model, questions, corpus_passages)
 
     print(f"  Baseline MRR:        {baseline_metrics['mrr']:.4f}")
@@ -185,7 +185,7 @@ def run_experiment():
 
     comparison = {
         "experiment_name": "Domain Embedding Fine-Tuning (ClaimGuard AI)",
-        "base_model": DENSE_EMBEDDING_MODEL,
+        "base_model": BASE_EMBEDDING_MODEL,
         "loss_function": "MultipleNegativesRankingLoss",
         "training_epochs": 3,
         "training_pairs": len(train_examples),

@@ -1,17 +1,16 @@
 """TP 05 question creation. Keep the benchmark fixed while reviewing new proposals."""
 import argparse
 import json
-import os
 import re
+import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
 from pydantic import BaseModel
 
 HERE = Path(__file__).resolve().parent
 BENCHMARK_FILE = HERE / "questions.jsonl"
 PAGES_PER_CALL = 3
-load_dotenv(HERE.parent / ".env")
+sys.path.insert(0, str(HERE.parent))
 
 
 class Question(BaseModel):
@@ -63,9 +62,9 @@ def normalize(text):
 
 def generate_questions(pdf_path):
     from langchain_community.document_loaders import PyPDFLoader
-    from langchain_groq import ChatGroq
+    from src.groq_client import groq_chat
 
-    llm = ChatGroq(model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"), temperature=0)
+    llm = groq_chat()
     structured_llm = llm.with_structured_output(QuestionList, method="json_mode")
     all_questions = []
     pages = PyPDFLoader(str(pdf_path)).load()   # same loader as the indexing
