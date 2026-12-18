@@ -4,8 +4,26 @@ Analyzes customer claims against order telemetry, carrier proof, and policy cons
 to calculate a quantitative Risk Score (0-100) and flag anomalies.
 """
 
+import re
 from typing import Dict, Any, List
 from datetime import datetime
+
+# "lost" only counts when it describes the parcel, so "I lost my receipt" is ignored.
+NON_DELIVERY = re.compile(
+    r"never arrived|didn't receive|not delivered|never received|stolen|missing parcel"
+    r"|\blost (?:in transit|in the mail|(?:my |the )?(?:package|parcel|shipment)\b)"
+    r"|\b(?:package|parcel|shipment|order|delivery) (?:(?:was|is|got|has been) )?lost\b"
+)
+# Damage already present on arrival, e.g. "arrived with a cracked screen".
+# The link breaks at "but", "and", "I"... as in "it arrived fine but I cracked it".
+TRANSIT_DAMAGE = re.compile(
+    r"\b(?:arrived|delivered|received|came)\b"
+    r"(?:(?!\b(?:but|and|then|later|after|until|i)\b)[^.!?]){0,40}?"
+    r"\b(?:cracked|smashed|broken|damaged|crushed|water)\b"
+)
+CUSTOMER_DAMAGE = re.compile(
+    r"\bi (?:accidentally |then |have |had )?(?:dropped|spilled|cracked|smashed|stepped on)\b"
+)
 
 
 def calculate_claim_risk(
@@ -35,7 +53,7 @@ def calculate_claim_risk(
     carrier_proof = str(order_data.get("carrier_delivery_proof", "")).lower()
     carrier_status = str(order_data.get("status", "")).lower()
 
-    denies_delivery = any(w in claim_lower for w in ["never arrived", "didn't receive", "not delivered", "never received", "stolen", "missing parcel", "lost"])
+    denies_delivery = bool(NON_DELIVERY.search(claim_lower))
     if denies_delivery:
         if "signature obtained" in carrier_proof:
             risk_score += 45
@@ -65,7 +83,11 @@ def calculate_claim_risk(
     claims_accidental = any(w in claim_lower for w in ["dropped", "water", "pool", "spill", "cracked", "stepped on", "smashed"])
     warranty_plan = str(order_data.get("warranty_plan", "")).lower()
 
-    if claims_accidental:
+    arrived_damaged = bool(TRANSIT_DAMAGE.search(claim_lower)) and not CUSTOMER_DAMAGE.search(claim_lower)
+
+    if arrived_damaged:
+        positive_indicators.append("Damage reported on arrival: Check photos and packaging for a transit damage claim.")
+    elif claims_accidental:
         if "adh" not in warranty_plan and "accidental" not in warranty_plan:
             risk_score += 30
             red_flags.append("POLICY EXCLUSION: Physical/accidental damage reported, but customer lacks active ADH (Accidental Damage from Handling) plan.")
